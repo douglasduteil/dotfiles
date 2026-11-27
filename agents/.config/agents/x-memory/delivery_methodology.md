@@ -99,3 +99,12 @@ fixes the named line invites the next correction on its neighbour, and the
 reviewer ends up leading the design.
 "Kept for its callers" is a claim: list the callers from every consumer of
 the published package, not only the monorepo, before relying on it.
+
+## Prove a doctrine rule with blind probes (2026-11-27)
+
+Before trusting that a new skill rule will fire, give fresh `scout` agents
+ordinary tasks that carry the smell but never name the rule (a `throw`
+guarding a status, a `commit()` method), and check each answer applies it.
+Probes also review the rule's own examples: one found a transaction bug the
+author's type-check and run had passed. Obvious cues prove only obvious cues;
+name the subtle ones left untested.
