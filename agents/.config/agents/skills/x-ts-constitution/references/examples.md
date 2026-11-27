@@ -79,6 +79,96 @@ The tuple is built without a cast, because `noUncheckedIndexedAccess` (set by
 makes the result independent of input order. The `Set` deduplicates correctly
 only because `Siren` is canonical (Article III §5).
 
+## Article III §3 — typestate
+
+```ts
+// src/core/billing/decide_pay.ts
+type Issued = { readonly status: "issued"; readonly id: InvoiceId; readonly issued_at: Instant };
+type Paid = { readonly status: "paid"; readonly id: InvoiceId; readonly issued_at: Instant; readonly paid_at: Instant };
+type Invoice = { readonly status: "draft"; readonly id: InvoiceId } | Issued | Paid;
+
+const pay = (invoice: Issued, now: Instant): Paid => ({ ...invoice, paid_at: now, status: "paid" });
+
+export type PayDecision =
+  | { readonly kind: "pay"; readonly paid: Paid }
+  | { readonly kind: "reject"; readonly reason: "already_paid" | "not_issued" };
+
+export const decide_pay = (invoice: Invoice, now: Instant): PayDecision => {
+  switch (invoice.status) {
+    case "draft": return { kind: "reject", reason: "not_issued" };
+    case "issued": return { kind: "pay", paid: pay(invoice, now) };
+    case "paid": return { kind: "reject", reason: "already_paid" };
+    default: return assert_never(invoice);
+  }
+};
+
+// src/shell/billing/execute_pay.ts
+export const execute_pay = (db: Database, paid: Paid): Result<Paid, { readonly kind: "invoice_stale" }> =>
+  db.run("update invoice set status = 'paid', paid_at = ? where id = ? and status = 'issued'", [paid.paid_at, paid.id])
+    .changes === 0
+    ? err({ kind: "invoice_stale" })
+    : ok(paid);
+```
+
+Two requests that load the same issued invoice both decide `pay`; the second update matches zero rows and returns `invoice_stale`. The row, not the `Issued` value, retires the state.
+
+```ts
+// src/shell/net/conn.ts
+declare const conn_open: unique symbol;
+
+export type OpenConn = {
+  readonly [conn_open]: true;
+  readonly [Symbol.asyncDispose]: () => Promise<void>;
+  readonly host: string;
+  readonly socket: Socket;
+};
+
+export const open = async (host: string): Promise<Result<OpenConn, ConnectError>> => {
+  const socket = await connect(host);
+  if (socket === undefined) return err({ host, kind: "connect_refused" });
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- provenance: socket just connected
+  return ok({ host, socket, [Symbol.asyncDispose]: () => socket.end() } as OpenConn);
+};
+
+export const send = (conn: OpenConn, bytes: Uint8Array): Promise<void> => conn.socket.write(bytes);
+
+export const send_hello = async (host: string): Promise<Result<void, ConnectError>> => {
+  const opened = await open(host);
+  if (!opened.ok) return opened;
+  await using conn = opened.value;
+  await send(conn, new TextEncoder().encode("hello"));
+  return ok(undefined);
+};
+
+// src/shell/db/with_tx.ts
+declare const tx_open: unique symbol;
+
+export type Tx = { readonly [tx_open]: true; readonly db: Database };
+
+export const with_tx = <T>(db: Database, f: (tx: Tx) => T): T => {
+  db.run("begin");
+  try {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- provenance: begin just ran
+    const value = f({ db } as Tx);
+    db.run("commit");
+    return value;
+  } catch (e) {
+    db.run("rollback");
+    throw e;
+  }
+};
+```
+
+The open state is a provenance brand (Article III §2): only the function that performed the effect builds it. `with_tx` commits on return and rolls back on throw, so a `Tx` outlives its commit only if the callback stores it; an explicit `commit(tx)` inside `await using` leaves `tx` usable, and SQLite runs the next write outside the transaction and saves it.
+
+| Trap | What happens |
+| --- | --- |
+| Phantom `Conn<S>` with `S` in no field | Structural typing erases `S`: `Conn<"closed">` assigns to `Conn<"open">` |
+| Reading a type-only `unique symbol` key | Compiles, then `ReferenceError` at runtime: the key exists only in types |
+| Generic accumulator `Req<K>` for a builder | TS2322 on each transition; an object literal with required fields is the builder |
+| `AsyncDisposable & { … }` built with `as` | TS2352; declare `[Symbol.asyncDispose]: () => Promise<void>` directly |
+| `await` inside a transaction on one shared connection (`bun:sqlite`) | Other callers' statements run inside it and commit or roll back with it. `f: (tx: Tx) => T` still accepts an `async` callback (`T` becomes a `Promise`, commit runs before it settles): keeping `f` synchronous is held by review, or the transaction gets its own pooled connection |
+
 ## Article V — authorization is part of the port's type
 
 ```ts

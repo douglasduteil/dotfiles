@@ -5,6 +5,7 @@ description: TypeScript constitution (proof by type) — core rules for any Type
 
 # TypeScript Constitution (Proof by Type)
 
+v2.12, 2026-11-27: a transition takes the variant it starts from, and a state ends where it lives, by compare-and-set or scope (Article III §3).
 v2.11, 2026-11-21: find a rule's copies before adding one (pasted blocks, names exported twice) (Article II); a closed `z.record(z.enum(…))` makes a lookup total where a branded key does not (Article III §2); an id carries no data (Article III §5).
 v2.10, 2026-11-21: a brand proves a value's kind, never its membership in a collection; membership travels as the found value or a justified container. A number brand only where its one clamping constructor removes clamps downstream (Article III §2).
 v2.9, 2026-11-20: the proof order moves to `testing.md` in the global wiki as the single source for every language, with named overrides of plugin skills' test defaults; Article VII keeps only the TypeScript form of each rung. The pure core is justified by compiler-enforced purity, not by mock-free tests (Article II, pure core module). Integration tests sit beside the entry point they drive (Baseline).
@@ -130,6 +131,8 @@ type Payment =
 ```
 
 Count representable states versus legal states. Any gap is a bug waiting for a caller.
+
+A function legal in one state takes that variant: `ship(order: Paid)`. The core decision switches on the discriminant and hands each transition its variant, so the shell stays branch-free (Article II). TypeScript keeps a value's old state usable after a transition, so a state ends where it lives: a stored row through a compare-and-set (`WHERE status = 'issued'`; zero rows is a domain outcome), a resource through its scope (`await using`, or `with_tx(db, f)` when its end is a commit or a rollback). Typestate code and its traps: [references/examples.md](references/examples.md).
 
 Each discriminant value names the state it stands for, and each field names what it holds: `{ kind: "http_error"; http_status: number }`, where `{ kind: "http_status"; status: number }` names a field as a state and leaves `status` ambiguous. A `type` or `status` field beside `kind` gets its qualifier: `record_type`, `http_status`.
 
