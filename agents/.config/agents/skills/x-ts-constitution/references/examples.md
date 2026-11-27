@@ -145,7 +145,9 @@ declare const tx_open: unique symbol;
 
 export type Tx = { readonly [tx_open]: true; readonly db: Database };
 
-export const with_tx = <T>(db: Database, f: (tx: Tx) => T): T => {
+type Sync<T> = T extends PromiseLike<unknown> ? never : T;
+
+export const with_tx = <T>(db: Database, f: (tx: Tx) => Sync<T>): Sync<T> => {
   db.run("begin");
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- provenance: begin just ran
@@ -159,7 +161,7 @@ export const with_tx = <T>(db: Database, f: (tx: Tx) => T): T => {
 };
 ```
 
-The open state is a provenance brand (Article III §2): only the function that performed the effect builds it. `with_tx` commits on return and rolls back on throw, so a `Tx` outlives its commit only if the callback stores it; an explicit `commit(tx)` inside `await using` leaves `tx` usable, and SQLite runs the next write outside the transaction and saves it.
+The open state is a provenance brand (Article III §2): only the function that performed the effect builds it. `with_tx` commits on return and rolls back on throw, so a `Tx` outlives its commit only if the callback stores it; an explicit `commit(tx)` inside `await using` leaves `tx` usable, and SQLite runs the next write outside the transaction and saves it. `Sync<T>` refuses an `async` callback (`Type 'Promise<number>' is not assignable to type 'never'`), so commit never runs before the work settles.
 
 | Trap | What happens |
 | --- | --- |
@@ -167,7 +169,7 @@ The open state is a provenance brand (Article III §2): only the function that p
 | Reading a type-only `unique symbol` key | Compiles, then `ReferenceError` at runtime: the key exists only in types |
 | Generic accumulator `Req<K>` for a builder | TS2322 on each transition; an object literal with required fields is the builder |
 | `AsyncDisposable & { … }` built with `as` | TS2352; declare `[Symbol.asyncDispose]: () => Promise<void>` directly |
-| `await` inside a transaction on one shared connection (`bun:sqlite`) | Other callers' statements run inside it and commit or roll back with it. `f: (tx: Tx) => T` still accepts an `async` callback (`T` becomes a `Promise`, commit runs before it settles): keeping `f` synchronous is held by review, or the transaction gets its own pooled connection |
+| `await` inside a transaction on one shared connection (`bun:sqlite`) | Other callers' statements run inside it and commit or roll back with it; `Sync<T>` on the callback makes it a compile error. A Postgres pool gives the transaction its own client and may take an `async` callback |
 
 ## Article V — authorization is part of the port's type
 
