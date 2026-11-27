@@ -10,6 +10,7 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
 - `git` (stow package) — `~/.gitconfig` (identity, plus `[include] path = ~/.config/git/gitconfig` for the untracked per-machine default signing key) and `~/.config/git/allowed_signers` (FIDO2 SSH signing verification, both keys)
 - `ssh` (stow package) — `~/.ssh/config` and `~/.ssh/update-signing-key-symlink`. A `Match exec` block runs the script before auth to detect (via `ykman list --serials`, no touch needed) which of the two FIDO2 keys is physically plugged in, and points `~/.ssh/git_signing_key_active` at its handle file; `IdentityFile` then offers the local software key `~/.ssh/github` first (skipped on machines without it), then only that one. Avoids `ssh` blindly trying (and touching) the unplugged key first. No key material lives here -- only paths and serials (see SSH commit signing)
 - `nvim` (stow package) — LazyVim config vendored from [LazyVim/starter](https://github.com/LazyVim/starter) into `~/.config/nvim`
+- `kitty` (stow package) — `~/.config/kitty/kitty.conf` (`font_family` only; the Nerd Font itself is installed by `nixos/configuration.nix`'s `fonts.packages`, since WSL machines ship no monospaced font)
 - `zsh` (stow package) — `~/.zshenv` (XDG vars), `~/.zshrc` (oh-my-zsh libs/plugins, autosuggestions, syntax highlighting, history search, fzf, starship — all nix-managed, no runtime plugin manager) and `~/.config/starship.toml` (`command_timeout` raised for cold `node`/etc. starts on WSL)
 - `agents` (stow package) — config for Claude Code, opencode, omp, and skills shared between them, grouped together since none of them are stowed independently of each other:
   - `~/.config/agents/skills/` — canonical home for skills the user authors (e.g. `commit-message`). This is the one real copy; everything else reaches it through a symlink or a scan, never a duplicate.
@@ -20,7 +21,7 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
   - `~/.config/omp/agent/` — omp's `config.yml`, `RULES.md`, `lsp.json`, `hooks/pre/` (`x-guard`, session-start breadcrumb) and `extensions/` (`albert.ts`: the Albert API provider; its key is stored by `omp login albert`, never tracked). The rest of `~/.config/omp` (auth, sessions, caches, databases) stays real and untracked; `~/.omp` is a plain symlink to `~/.config/omp`, since omp defaults there
 - `bin` (stow package) — `~/bin/x-update`, gathering every per-machine update step (nix package set bump + apply, Claude Code marketplace + plugin updates) into one command; `zsh/.zshenv` puts `$XDG_BIN_DIR` (`~/bin`) on `PATH` so it resolves by name. See "Updating" below
 - `packages` (flake, not stowed) — a locked `flake.lock` pinning the exact nixpkgs revision for everything above plus the rest of the CLI toolset; see `packages/flake.nix` for the current list rather than duplicating it here
-- `nixos/configuration.nix` (template, not stowed) — a copy-paste starting point for `/etc/nixos/configuration.nix`: zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because most of it is genuinely per-machine (USB busids, `stateVersion`, the username); see Install
+- `nixos/configuration.nix` (template, not stowed) — a copy-paste starting point for `/etc/nixos/configuration.nix`: kitty terminal plus its JetBrains Mono Nerd Font, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because most of it is genuinely per-machine (USB busids, `stateVersion`, the username); see Install
 
 ## Install
 
@@ -53,8 +54,8 @@ nix profile install ~/.dotfiles/packages#default
 # ~/.config/agents holds nothing untracked (yet), so it's left to fold.
 mkdir -p ~/.config/claude ~/.config/git ~/.config/opencode ~/.config/omp/agent
 
-# dotfiles: nix.conf/config.nix, git identity, ssh config, neovim config, zsh config, agents config (claude+opencode+omp+shared skills)
-nix-shell -p stow --run 'stow -d ~/.dotfiles -t ~ -R nix git ssh nvim zsh agents'
+# dotfiles: nix.conf/config.nix, git identity, ssh config, neovim config, kitty config, zsh config, agents config (claude+opencode+omp+shared skills)
+nix-shell -p stow --run 'stow -d ~/.dotfiles -t ~ -R nix git ssh nvim kitty zsh agents'
 
 # ~/.claude and ~/.agents as plain symlinks to their ~/.config counterparts,
 # so anything that still hardcodes the old/neutral path lands on the same
@@ -71,7 +72,7 @@ nix --extra-experimental-features "nix-command flakes" profile install ~/.dotfil
 
 `nix-shell -p stow` (rather than `nix profile install nixpkgs#stow`) sidesteps a chicken-and-egg problem: a flake install needs `nix-command`/`flakes` already enabled, which is exactly what the stowed `nix.conf` provides.
 
-A few more things need to be declared separately in `/etc/nixos/configuration.nix` -- system-level, not stowed, and (for the YubiKey block) a hard prerequisite for the SSH commit signing section below to work at all. `nixos/configuration.nix` in this repo is a copy-paste template covering all of it (zsh shell, YubiKey USB/IP passthrough, pcscd, and the FIDO2/plugdev udev fix) -- it's not stowed because most of it is genuinely per-machine (USB busids, `stateVersion`, the username), so copy it over and fill in the `<placeholders>`:
+A few more things need to be declared separately in `/etc/nixos/configuration.nix` -- system-level, not stowed, and (for the YubiKey block) a hard prerequisite for the SSH commit signing section below to work at all. `nixos/configuration.nix` in this repo is a copy-paste template covering all of it (kitty terminal plus its JetBrains Mono Nerd Font, zsh shell, YubiKey USB/IP passthrough, pcscd, and the FIDO2/plugdev udev fix) -- it's not stowed because most of it is genuinely per-machine (USB busids, `stateVersion`, the username), so copy it over and fill in the `<placeholders>`:
 
 ```sh
 sudo cp /etc/nixos/configuration.nix /etc/nixos/configuration.nix.bak-$(date +%Y%m%d-%H%M%S)   # keep as a safety net, don't delete

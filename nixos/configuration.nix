@@ -51,7 +51,8 @@
   # (ykman info, ykman fido info, etc.) is host-level tooling, not something
   # tied to a per-user profile, so it lives here rather than in
   # packages/flake.nix.
-  environment.systemPackages = [ pkgs.python3 pkgs.yubikey-manager ];
+  environment.systemPackages = [ pkgs.kitty pkgs.python3 pkgs.yubikey-manager ];
+  fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
   # Rootless container runtime. dockerCompat aliases `docker` to podman for
   # tools that shell out to the docker CLI by name. podman's `compose`
