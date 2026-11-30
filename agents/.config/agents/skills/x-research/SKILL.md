@@ -1,6 +1,6 @@
 ---
 name: x-research
-description: Coordinate resolution of an open technical question via a persistent hypothesis tree cached under `.agents/x-research/`, testing each hypothesis with `x-discriminate`'s proof-independent-of-evidence discipline instead of assumption. Use for "research X", an ambiguous root cause worth a durable trail, or any hypothesis-ambiguity situation where the answer should survive past this session. Not for a quick one-off comparison with nothing worth persisting — that's plain `x-discriminate`.
+description: Coordinate resolution of an open technical question via a persistent hypothesis tree cached under `.agents/x-research/`, testing each hypothesis with `x-discriminate`'s proof-independent-of-evidence discipline instead of assumption; or, for a plain fact question (docs, API behaviour, a spec), a cited lookup from primary sources. Use for "research X", "look up how X works", an ambiguous root cause worth a durable trail, or any hypothesis-ambiguity situation where the answer should survive past this session. Not for a quick one-off comparison with nothing worth persisting — that's plain `x-discriminate`.
 user-invocable: true
 argument-hint: <question or problem>
 ---
@@ -8,6 +8,18 @@ argument-hint: <question or problem>
 # x-research
 
 A lighter, in-repo replacement for the "Arbor" plugin: same hypothesis-tree discipline, none of the coordinator/executor weight.
+
+## Lookup: a fact question with no competing hypotheses
+
+"How does X behave", "what does the API return", "what changed in version N": there is one answer to find, not candidates to split.
+
+1. Check `.agents/x-research/index.md` for a branch that already answers it.
+2. Send one background agent to answer it from primary sources only (official docs, the source code, the spec, the first-party API), following each claim back to the source that owns it. Keep working while it reads.
+3. It writes `.agents/x-research/<N>-<slug>.md`: the answer first, then each claim with its source link or `file:line`. Add one `index.md` line: `├── N: <question>   [insight: "<answer in one line>"](<N>-<slug>.md)` with status `done`.
+
+Completion: the answer is in the reply with its sources, and the file and index line exist. A lookup that turns up competing explanations becomes a tree branch below.
+
+## Tree: competing hypotheses
 
 1. Read `.agents/x-research/index.md` (format below) if it exists. Check whether the question matches an existing branch before opening a new one — the index is the cache; don't re-litigate a resolved or already-scored branch from scratch.
 2. Run `x-discriminate`'s candidate/axis/test/tripwire loop for the branch's hypotheses — don't reimplement it here.
