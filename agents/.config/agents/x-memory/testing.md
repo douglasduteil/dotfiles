@@ -49,30 +49,17 @@ the duplicate rather than defend it.
   lands, then they go. An infrastructure-fault branch (timeout, dropped
   connection) is reached through an injected failing dependency.
 
-### Where this overrides plugin skills
+### Red, assertions, seams
 
-Plugin skills set different test defaults without contradicting this page
-outright, so read each one through this list. In omp, `skills.manualSkills`
-hides `tdd` from the skill list (2026-11-20): these entries bind when it is
-loaded by hand, through `implement`, or in Claude Code, which cannot hide a
-single plugin skill.
-
-- `tdd`, `implement`: red is a compile error when rungs 1–3 can hold the
-  claim; a failing test is the red only for rungs 4 and 5. A use case's seam
-  is its runtime entry point; a lower seam is a rung-5 decision. Cycles
-  follow use cases, not slices of a module.
-- `tdd` `tests.md`: assert the whole result in one `toEqual` or
-  `toMatchObject`, not one field of it.
-- `tdd` `mocking.md`, `codebase-design` `DEEPENING.md`: the app's database,
-  filesystem and its own remote services (dependency categories 2 and 3) run
-  for real. A port over something the app owns needs a second production
-  adapter; a test fake alone is not one. "Accept dependencies" is a shell
-  rule: the core receives values. Internal-seam tests are rung 5 and meet its
-  bar.
-- `diagnosing-bugs` Phase 5: the regression proof is the
-  lowest rung that holds the fix. When a type makes the bug unwritable, that
-  type is the proof. Otherwise lift the minimised repro to the use case's
-  entry point; the low-level repro stays a throwaway loop.
+- Test-first work starts red on the rung that holds the claim: a compile
+  error for rungs 1–3, a failing test only for rungs 4 and 5. Cycles follow
+  use cases, not slices of a module.
+- A use case's seam is its runtime entry point; a test at a lower, internal
+  seam is rung 5 and meets its bar.
+- Assert the whole result in one `toEqual` or `toMatchObject`, not one field
+  of it.
+- Seam and dependency classes for design work: `x-design`; the regression
+  proof of a bug fix: `x-diagnose` step 5.
 
 ## Jest CPU limit
 

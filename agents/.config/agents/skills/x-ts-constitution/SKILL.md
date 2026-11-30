@@ -277,7 +277,7 @@ A test that exists because a hatch dropped information (an `as`, a `Record<strin
 
 ## Article VII — Construction first; integration tests prove what users get
 
-The proof order lives in `testing.md` in the global wiki: the five rungs, naming the bug before the test, the integration-test rules, and how they override plugin skills' test defaults. Read it before writing, planning or reviewing a test. In TypeScript the rungs take these forms:
+The proof order lives in `testing.md` in the global wiki: the five rungs, naming the bug before the test, and the integration-test rules. Read it before writing, planning or reviewing a test. In TypeScript the rungs take these forms:
 
 1. **The type**: a union, a brand, a zod schema at the boundary, `Record<Union, …>`, an exhaustive switch reaching `assert_never`.
 2. **A derivation**: `as const satisfies Record<K, V>`, `ReturnType<typeof f>`, `z.infer<typeof S>`.
