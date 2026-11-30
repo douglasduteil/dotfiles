@@ -69,6 +69,10 @@ event attributes](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_S
   authorization codes, passwords, keys, sensitive personal data. Library errors
   carry requests and responses in `cause`: copy only `type` and `message` from
   each link, and redact secret-bearing query parameters (`code`, `state`,
-  `id_token_hint`) from any URL, keeping the key (`code=REDACTED`).
+  `id_token_hint`) from any URL, keeping the key (`code=REDACTED`). A 404 or
+  fallback handler that logs the raw path leaks capability URLs: a shared-link
+  token (`/share/<token>`) reaches the fallback whenever a request misses its
+  route by method or trailing slash. Log the template there too, masking the
+  token segment (2026-11-30).
 - **Logging never breaks the request.** A logger failure falls back to a plain
   line on stderr. JSON encoding neutralizes CR and LF from untrusted input.
