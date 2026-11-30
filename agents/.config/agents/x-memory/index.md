@@ -15,7 +15,7 @@ of them is listed below.
 ## Pages
 
 - [Glossary](glossary.md) — before reusing a wiki word in a new page or skill, or when two pages seem to mean different things by a tier, a scope or a lead.
-- [JS/TS tooling gotchas](js_tooling_gotchas.md) — before using a Bun runtime API (`serve`, `WebView`, `markdown`, dev server), Sentry, typescript-mcp diagnostics, or a tool that imports `typescript` on TS 7. TypeScript preferences live in the `x-ts-constitution` skill, not here.
+- [JS/TS tooling gotchas](js_tooling_gotchas.md) — before using a Bun runtime API (`serve`, `WebView`, `markdown`, dev server), Sentry, typescript-mcp diagnostics, a tool that imports `typescript` on TS 7, or a supertest agent against an app with `Secure` cookies. TypeScript preferences live in the `x-ts-constitution` skill, not here.
 - [htmx](htmx.md) — before adding `hx-get` to a container, or debugging a second request or reset state after a click.
 - [Code style preferences](code_style.md) — before writing any comment, and for general conventions (alpha ordering, branch/PR shape, CI pinning, config validation, Intl for user-facing formatting) that apply across projects unless opted out.
 - [x-memory CLI usage](x-memory-tool.md) — before any memory lookup: the four tiers, lookup order, and what an empty result does not prove; before changing a rule, skill step, hook or advisor check after an observed agent failure, to read and then append its Self-Improvement Memory (`x-memory query`).

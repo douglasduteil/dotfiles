@@ -8,7 +8,9 @@ Descriptive only: how a tool behaved at a given version, found by hands-on testi
 
 ## Bun runtime
 
-- `Bun.serve()`'s `{dir: ...}` static-route shorthand throws ("Failed to resolve react-server-dom-bun/server") when an ancestor `package.json` has react/next as a dependency: it triggers Bun's fullstack-framework auto-detection. Serve manually via `Bun.file()` in a wildcard route handler, and re-add path-traversal guarding yourself (version not recorded).
+- `Bun.serve()`'s `{dir: ...}` static-route shorthand throws ("Failed to resolve react-server-dom-bun/server") when an ancestor `package.json` has react/next as a dependency: it triggers Bun's fullstack-framework auto-detection. Serve manually via `Bun.file()` in a wildcard route handler, and re-add path-traversal guarding yourself (version not recorded). Without a react/next ancestor, `{ dir }` works and beats a `Bun.file()` wildcard: Content-Type, weak ETag, `Range`, 404 on `..` and `%2e%2e`, and no JS runs, so the files stay out of access logs. A `Bun.file()` route to a missing file instead reaches `error()` with ENOENT, a 500 (Bun 1.4.4, 2026-11-30).
+- `Bun.serve({ error })` runs outside the failing request's async context: an `AsyncLocalStorage` store set in the route handler reads `undefined` there, and `error()` gets no `Request`. Handle errors inside the handler chain (a wrapper that catches and renders) when the page or log needs request data (Bun 1.4.4, 2026-11-30).
+- A `BunRequest` carries no route pattern at runtime: only `params`, `cookies`, `clone()`. To log `http.route`, capture the pattern where the route is registered: a `route(path, handler)` helper returning `[path, wrapped]` for `Object.fromEntries` keeps `req.params` typed per path without a cast (Bun 1.4.4, 2026-11-30).
 - `Bun.WebView`: `click()`/`type()` resolve once the action is dispatched, not once a triggered navigation completes. Poll `view.url` (or similar) before the next DOM interaction, or intermittent failures/hangs follow. Undocumented as of Bun 1.3.
 - `Bun.WebView` headless smoke check / screenshot (Bun 1.4.2, 2026-10-01): serve the page (`bun --port=3917 page.html` in the background), then `const view = new Bun.WebView({ width, height })`, `await view.navigate(url)`, poll `view.loading` until false, `await view.evaluate("<js string>")` for DOM text, `await view.screenshot()` returns PNG bytes for `Bun.write`, `view.close()`. Other methods: `click`, `type`, `press`, `scroll`, `resize`, `reload`, `cdp`. For rare UI checks, not CI.
 - `Bun.WebView.type(text)` is single-arg: it types into the focused element. Click/focus the target first (Bun 1.4.2).
@@ -40,7 +42,11 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 
 (SDK version not recorded.)
 
+## supertest / superagent
+
+- **`request.agent()` never sends a `Secure` cookie to an `http:` URL** (superagent 10.3.0, supertest 7.2.2; 2026-11-30). The jar matches on the request's protocol, not its host, and `trustLocalhost()` only relaxes TLS. If the app's session cookie is `Secure`, every request looks like a new session under supertest. Either set `secure: false` in the test config or set the `Cookie` header by hand.
+
 ## Editor tooling
 
-- typescript-mcp `ts_diagnostics` can keep a stale buffer after on-disk edits: it reported 30 phantom "Duplicate identifier" errors on a 441-line file. Trust `tsc --noEmit` (2026-10-14; recurred 2026-11-12: errors reported on lines past the end of a file after an edit).
+- typescript-mcp `ts_diagnostics` can keep a stale buffer after on-disk edits: it reported 30 phantom "Duplicate identifier" errors on a 441-line file. Trust `tsc --noEmit` (2026-10-14; recurred 2026-11-12: errors reported on lines past the end of a file after an edit; recurred 2026-11-30: duplicate identifiers for every symbol after an edit, `tsc` showed one real error).
 - `xd://lsp` hover/references without a `line` argument match on line 1 and return "Symbol not found"; pass the definition's line or use `symbols` first. Diagnostics and `symbols` need no line. (2026-11-18.)
