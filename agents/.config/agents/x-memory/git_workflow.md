@@ -114,8 +114,8 @@ no "Checked locally: …", no test counts, no "tests pass", no
 CI says whether it is green; the human says what they
 verified, in chat. Describe the change and its reasoning only — state
 behaviour parity as an intent ("no moderator-visible behaviour
-change"), not as a test log. This overrides the plugin `pr` skill's
-"passing test run" Before/After and "execution-based evidence" sections.
+change"), not as a test log. Screenshots of a visible change are the one
+exception: they show the change, they do not report a check (`x-pr` step 3).
 
 Never mention the planning docs in a commit or PR: no proposal, slice
 ids (S1, S2…), tasks.md or handoff, not even "the proposal's S2"
