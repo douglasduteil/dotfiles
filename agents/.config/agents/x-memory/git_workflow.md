@@ -170,6 +170,11 @@ commit skill stages and commits, it does not rewrite history. Force-push is
 always `--force-with-lease`, never bare `--force`. Rebasing onto `main`
 stays out; merge `main` into the branch when it must catch up.
 
+Before each push, read the diff against its own commit body (2026-11-30): a
+test-data patch that contradicted the body's "from a real request" claim got
+pushed and cost a second force-push. A hunk the body doesn't explain is
+either dead code or a missing sentence.
+
 ## Worktrees when another session may own the checkout
 
 Parallel sessions switch branches in the main checkout under you. Work in a
