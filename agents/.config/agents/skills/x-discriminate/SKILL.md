@@ -1,6 +1,6 @@
 ---
 name: x-discriminate
-description: Admit one candidate among several viable designs, fixes, or refactors using a discriminating test independent of whatever evidence produced them; treat a surprising result as a signal the model is wrong, not a special case to patch around. Use when 2+ approaches are consistent with what's been observed so far and no single one is obviously correct — including a second fix attempt for a symptom the first attempt didn't resolve, even if no one named it a "candidate" yet (architecture/library/fix choice, competing bug hypotheses, an unexpected test result). Not for a single hidden mechanism to uncover — that's investigate-first / diagnosing-bugs.
+description: Admit one candidate among several viable designs, fixes, or refactors using a discriminating test independent of whatever evidence produced them; treat a surprising result as a signal the model is wrong, not a special case to patch around. Use when 2+ approaches are consistent with what's been observed so far and no single one is obviously correct — including a second fix attempt for a symptom the first attempt didn't resolve, even if no one named it a "candidate" yet (architecture/library/fix choice, competing bug hypotheses, an unexpected test result). Not for a single hidden mechanism to uncover — that's x-diagnose.
 ---
 
 # Discriminate between candidates
