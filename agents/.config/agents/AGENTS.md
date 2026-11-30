@@ -31,7 +31,7 @@ Work symbol-first on TypeScript where the harness provides it: language-server d
 - Any new local skill/command/agent gets an `x-` prefix — marks it as ours vs a plugin's, not just on name collision.
 - Where an `x-` skill or a wiki page conflicts with a plugin skill (`tdd`, mattpocock), ours wins. The repo's own config and history still win over both.
 - **Proof order: types first, tests last.** Each claim goes on the first rung that holds it, and a *unit* test is the rarest rung. The ladder lives in `testing.md` (global wiki): read it before writing, planning or reviewing a test, and whenever `tdd`, `implement`, `diagnosing-bugs` or `codebase-design` asks for one; it overrides their test defaults by name.
-- Load `mattpocock-skills:writing-for-agents` before writing or editing any skill file.
+- Load `x-writing-for-agents` before writing or editing any skill, rule, `AGENTS.md`/`CLAUDE.md` line or wiki page.
 
 ## User preferences
 
