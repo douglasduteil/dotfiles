@@ -21,6 +21,7 @@ export interface SourceSession {
 }
 
 export interface IndexOptions {
+  quiet?: boolean;
   rebuild?: boolean;
   scope?: Scope;
 }
@@ -56,9 +57,10 @@ async function indexSource(
       // failure) leaves us with no sessions at all. Nothing to skip —
       // degrade to an empty index rather than crash the run. Log loudly so
       // a rare silence isn't mistaken for "no history".
-      console.error(
-        `Failed to list ${adapter.sourceTool} sessions for ${project}: ${(err as Error).message}`,
-      );
+      if (!options.quiet)
+        console.error(
+          `Failed to list ${adapter.sourceTool} sessions for ${project}: ${(err as Error).message}`,
+        );
       return { indexed: 0 };
     }
     const now = Date.now();

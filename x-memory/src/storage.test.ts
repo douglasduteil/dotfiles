@@ -143,4 +143,31 @@ describe("storage", () => {
 
     expect(results.map((r) => r.entry.sourceSessionId)).toEqual(["glob"]);
   });
+
+  test("eight indexers writing a fresh index at once all land, none fails busy", async () => {
+    const freshPath = `${dbPath}.fresh`;
+    const storage = join(import.meta.dir, "storage.ts");
+    const writers = Array.from({ length: 8 }, (_, i) =>
+      Bun.spawn(
+        [
+          "bun",
+          "-e",
+          `const { openStore } = await import(${JSON.stringify(storage)});
+           const store = openStore(${JSON.stringify(freshPath)});
+           store.upsert({ type: "INDEX", entry: { id: "${i}", scope: "project", project: "/repo", sourceTool: "omp",
+             sourceSessionId: "s-${i}", sessionModifiedAt: 1, createdAt: 1, extractedText: "", rejected: false, pinned: false } });
+           store.close();`,
+        ],
+        { stderr: "pipe" },
+      ),
+    );
+    try {
+      expect(await Promise.all(writers.map((w) => w.exited))).toEqual(Array(8).fill(0));
+      const reader = openStore(freshPath);
+      expect(reader.rollup({ project: "/repo", scope: "project" }).flatMap((g) => g.entries)).toHaveLength(8);
+      reader.close();
+    } finally {
+      rmSync(freshPath, { force: true });
+    }
+  }, 30_000);
 });

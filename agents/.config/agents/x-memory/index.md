@@ -18,7 +18,7 @@ of them is listed below.
 - [JS/TS tooling gotchas](js_tooling_gotchas.md) — before using a Bun runtime API (`serve`, `WebView`, `markdown`, dev server), Sentry, typescript-mcp diagnostics, or a tool that imports `typescript` on TS 7. TypeScript preferences live in the `x-ts-constitution` skill, not here.
 - [htmx](htmx.md) — before adding `hx-get` to a container, or debugging a second request or reset state after a click.
 - [Code style preferences](code_style.md) — before writing any comment, and for general conventions (alpha ordering, branch/PR shape, CI pinning, config validation, Intl for user-facing formatting) that apply across projects unless opted out.
-- [x-memory CLI usage](x-memory-tool.md) — before any memory lookup: the four tiers, lookup order, and what an empty result does not prove.
+- [x-memory CLI usage](x-memory-tool.md) — before any memory lookup: the four tiers, lookup order, and what an empty result does not prove; before changing a rule, skill step, hook or advisor check after an observed agent failure, to read and then append its Self-Improvement Memory (`x-memory query`).
 - [Subtle rule shapes](state_and_draws.md) — before writing a rule that tracks a milestone, a best-so-far, or a random pick from a table.
 - [Testing preferences](testing.md) — proof order (types first, tests last) and where it overrides plugin skills' test defaults; before writing, planning or reviewing any test, before proving a refactor changed no behaviour, before judging a review lead or a measured rate, and before running any jest-backed test command (worker cap, mongodb-memory-server on NixOS).
 - [npm preferences / quirks](npm.md) — allowScripts advisory-only status, before relying on npm's script-approval mechanism.
@@ -42,5 +42,5 @@ of them is listed below.
 
 - Project-tier memory: `<project>/.agents/x-memory/index.md`
 - Machine-only memory: `~/.local/share/agents/x-memory/index.md` (read after this router misses)
-- Session-history search: `x-memory` CLI (`x-memory query --project <dir>`)
+- Session-history search: `x-memory` CLI (`x-memory sessions query --project <dir>`)
 - Curated-memory convention: see shared user-level `AGENTS.md`

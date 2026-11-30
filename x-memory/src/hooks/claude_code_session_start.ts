@@ -12,6 +12,7 @@ import { homedir } from "node:os";
 import { indexOpencode } from "../index_action";
 import { formatBreadcrumb, summarizeSource } from "../breadcrumb";
 import { resolveProjectRoot } from "../project";
+import { simBreadcrumb } from "../sim";
 
 async function readIndexIfExists(path: string): Promise<string | null> {
   const file = Bun.file(path);
@@ -59,7 +60,7 @@ async function main() {
   const parts: string[] = [];
 
   try {
-    await withTimeout(indexOpencode(project), INDEX_TIMEOUT_MS);
+    await withTimeout(indexOpencode(project, { quiet: true }), INDEX_TIMEOUT_MS);
     const summary = summarizeSource(project, "opencode");
     if (summary) parts.push(formatBreadcrumb(summary, Date.now()));
   } catch {
@@ -67,6 +68,10 @@ async function main() {
     // slow subprocess — none of these should ever block or error a
     // Claude Code session start. Silence is the correct degrade.
   }
+
+  try {
+    parts.push(await simBreadcrumb(project));
+  } catch {}
 
   try {
     const memoryContext = await buildMemoryContext(project);

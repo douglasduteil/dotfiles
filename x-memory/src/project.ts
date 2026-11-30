@@ -1,4 +1,5 @@
 import { homedir } from "node:os";
+import { dirname } from "node:path";
 import { $ } from "bun";
 
 export async function resolveProjectRoot(cwd: string = process.cwd()): Promise<string> {
@@ -24,4 +25,22 @@ export function indexDbPath(projectRoot: string): string {
 export function globalIndexDbPath(): string {
   const cacheHome = process.env.XDG_CACHE_HOME || `${homedir()}/.cache`;
   return `${cacheHome}/x-memory/index.db`;
+}
+
+export async function resolveMainCheckoutRoot(cwd: string = process.cwd()): Promise<string> {
+  try {
+    const result = await $`git -C ${cwd} rev-parse --path-format=absolute --git-common-dir`.quiet();
+    const commonDir = result.stdout.toString().trim();
+    if (commonDir.endsWith("/.git")) return dirname(commonDir);
+  } catch {}
+  return resolveProjectRoot(cwd);
+}
+
+export function simDbPath(projectRoot: string): string {
+  return `${projectRoot}/.agents/x-memory/sim.db`;
+}
+
+export function globalSimDbPath(): string {
+  const dataHome = process.env.XDG_DATA_HOME || `${homedir()}/.local/share`;
+  return `${dataHome}/agents/x-memory/sim.db`;
 }

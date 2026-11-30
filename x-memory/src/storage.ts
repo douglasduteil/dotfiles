@@ -80,7 +80,7 @@ function candidateParams(project: string, scope: Scope | undefined): string[] {
 export function openStore(dbPath: string): Store {
   mkdirSync(dirname(dbPath), { recursive: true });
   const db = new Database(dbPath, { create: true });
-  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA busy_timeout = 5000;");
   db.exec(`
     CREATE TABLE IF NOT EXISTS entries (
       id TEXT PRIMARY KEY,

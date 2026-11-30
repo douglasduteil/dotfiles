@@ -9,6 +9,7 @@
 import { homedir } from "node:os";
 import { formatBreadcrumb, summarizeSource } from "../breadcrumb";
 import { resolveProjectRoot } from "../project";
+import { simBreadcrumb } from "../sim";
 
 async function readIndexIfExists(path: string): Promise<string | null> {
   const file = Bun.file(path);
@@ -45,7 +46,7 @@ export async function buildSessionBreadcrumb(cwd: string): Promise<string | null
 
   try {
     const { indexOpencode } = await import("../index_action");
-    await withTimeout(indexOpencode(project), INDEX_TIMEOUT_MS);
+    await withTimeout(indexOpencode(project, { quiet: true }), INDEX_TIMEOUT_MS);
     const summary = summarizeSource(project, "opencode");
     if (summary) parts.push(formatBreadcrumb(summary, Date.now()));
   } catch {
@@ -59,12 +60,16 @@ export async function buildSessionBreadcrumb(cwd: string): Promise<string | null
     // (omp-source-indexer task); the dynamic import + graceful fallback
     // keeps this module loadable before that export exists.
     const { indexOmp } = await import("../index_action");
-    await withTimeout(indexOmp(project), INDEX_TIMEOUT_MS);
+    await withTimeout(indexOmp(project, { quiet: true }), INDEX_TIMEOUT_MS);
     const summary = summarizeSource(project, "omp" as Parameters<typeof summarizeSource>[1]);
     if (summary) parts.push(formatBreadcrumb(summary, Date.now()));
   } catch {
     // indexOmp not merged yet, or omp indexing failed — degrade silently.
   }
+
+  try {
+    parts.push(await simBreadcrumb(project));
+  } catch {}
 
   try {
     const memoryContext = await buildMemoryContext(project);

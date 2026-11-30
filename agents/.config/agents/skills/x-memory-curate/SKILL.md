@@ -120,7 +120,8 @@ Sort every memory by **mode** first, then by kind:
 | Preference: one normative rule | wiki topic page | `x-conventions` router |
 | Gotcha: verified tool behaviour | wiki tool page, version-stamped | `x-conventions` router |
 | Decision and its reason | `.agents/docs/adr/` | on demand |
-| Episode: what happened in a session | `x-memory` session index | `x-memory query` |
+| Episode: what happened in a session | `x-memory` session index | `x-memory sessions query` |
+| Harness edit: why it was made, what it did | SIM (`sim.db`, see `x-memory-tool.md`) | `x-memory query` |
 | Tutorial for the human | outside agent load paths | never |
 
 - One normative owner per technology: once a doctrine skill exists, it
