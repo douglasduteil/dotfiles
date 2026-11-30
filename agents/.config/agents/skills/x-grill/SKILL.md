@@ -54,6 +54,6 @@ Done when every answer is placed as settled, reshaping, or parked, and the next 
 
 When the frontier is empty, post the decisions as one list (question, choice, reason) plus the parked branches, and wait. Act only after the user confirms it is the shared understanding.
 
-Settled decisions go where the project keeps them: `proposal.md`'s Decisions when run from `x-proposal`, an `x-arbor` node's text, otherwise the reply itself. When the user stops with the frontier still open, write the open questions to that same place so the next session asks them instead of starting over.
+Settled decisions go where the project keeps them: `proposal.md`'s Decisions when run from `x-proposal`, an `x-arbor` node's text, otherwise the reply itself. A domain term the grill pinned down, or a decision costly to reverse, also goes through `x-domain` step 3 when the user asks for docs or the project has `.agents/CONTEXT.md`. When the user stops with the frontier still open, write the open questions to that same place so the next session asks them instead of starting over.
 
 Done when the user confirmed the list, or the open frontier is written where the next session will read it.
