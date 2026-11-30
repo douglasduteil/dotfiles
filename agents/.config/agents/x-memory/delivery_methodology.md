@@ -108,3 +108,17 @@ guarding a status, a `commit()` method), and check each answer applies it.
 Probes also review the rule's own examples: one found a transaction bug the
 author's type-check and run had passed. Obvious cues prove only obvious cues;
 name the subtle ones left untested.
+
+## Open-ended "can we do better": switch to an outside review (2026-11-30)
+
+Once a self-review round finds only polish, the next round goes to a fresh
+read-only reviewer with the full diff and an explicit defect brief
+(security, context loss, contract vs docs). It found a token leaking into
+access logs that four self-review rounds had missed.
+
+## Get every number in a report from a command (2026-11-30)
+
+Twice in one session a count was wrong: once by double-counting table rows
+behind a loop, once by copying an old PR body's case count. Count with the
+tool (`git diff | grep -c '^-.*it('`, a grep over the table) and keep the
+command next to the number.
