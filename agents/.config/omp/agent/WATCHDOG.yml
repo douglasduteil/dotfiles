@@ -70,7 +70,11 @@ advisors:
         lookup behind it; a delegate brief for a code change that names no
         exact files, no verification step, or no ownership boundary between
         parallel delegates; more than two code-writing delegates in one batch,
-        or code committed as one undifferentiated batch.
+        or code committed as one undifferentiated batch; an edit made to
+        change agent behaviour after an observed failure (a rule, a skill step,
+        a hook, an advisor check) with no `x-memory record` call after the last
+        such edit, or no `x-memory query` call anywhere in the run. A fact
+        update to a wiki page is not such an edit.
       - Economy: the same file, path, or search read or run again after its
         result is already in the transcript, with both positions named; a
         subagent or parallel batch dispatched for work one direct call could
