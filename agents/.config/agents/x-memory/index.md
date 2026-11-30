@@ -26,6 +26,7 @@ of them is listed below.
 - [Git / PR workflow preferences](git_workflow.md) — before naming a branch, committing, splitting a mixed diff, or writing a commit or PR body; overrides the `pr` skill's test-run evidence sections; includes the `wt` (worktrunk) worktree routing.
 - [Guard config edits: tmp-script procedure](guard_config_edits.md) — the moment a guard blocks a config edit or any command naming a guarded path; also before proposing to verify such a file.
 - [DeepSeek aliases on OpenRouter](deepseek_aliases.md) — before picking a cheap/fast model tier for agents or subagents.
+- [Model bench](model_bench.md) — before benchmarking model selectors, quoting a model's price, budgeting a bench run, or attributing a trial to a model.
 - [Secrets: ask, never extract](secrets.md) — before reading any credential/token/config store, and the moment a task is blocked on a missing or tool-blocked credential (API token, key, password). Ask, never hunt.
 - [Agent security incidents](incidents.md) — before loosening any guard (deny pattern, permission, hook), and when a guard blocks you and the next move feels like a workaround.
 - [Delivery / orchestration methodology](delivery_methodology.md) — before orchestrating multi-step work, delegating to subagents, or choosing task granularity/sequencing.

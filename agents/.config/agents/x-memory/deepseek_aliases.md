@@ -21,7 +21,7 @@ Tradeoffs accepted with that choice:
 - Pro tier buys nothing for location/scout work; escalate per-slice, not
   by default.
 
-## Measured price realization (2026-11-23)
+## Measured price realization (2026-11-23, rechecked 2026-11-30)
 
 A 116-trial bench inside an agent harness (≈13.4k-token fixed overhead)
 separated advertised from billed price. `deal×` = realized $/M input ÷ the
@@ -37,6 +37,13 @@ advertised endpoint price:
   cheapest-per-token unpinned models failed locate.
 - Rule: budget from reported `cost.total` and the routed provider, not the
   catalog headline. `deal× ≈ 1` is the only evidence a discount is real.
+- Recheck 2026-11-30: the same unpinned flash realized 0.83× its advertised
+  $0.0456/M input — routing landed on the discounted endpoint that day — so
+  a realization factor belongs to the run, not the model. Re-measure before
+  each tier decision. A 90%-off card ($0.01/$0.04) and a 50%-off one
+  realized 1.00×, while a $0.007/M headline model realized ~$14/M output
+  (10× its own list). Rank by blended $/M or $/pass, never input price.
+  Method and budget: `model_bench.md`.
 
 ## Routing an edit to the cheap tier (omp 18.18.9, verified 2026-11-13)
 
