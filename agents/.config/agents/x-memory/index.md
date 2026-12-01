@@ -35,7 +35,7 @@ of them is listed below.
 - [Browser rendering performance](web_perf.md) — before measuring page CPU, blaming compositing, or debugging Canvas 2D artifacts.
 - [Browser screens](browser_screens.md) — before writing, debugging or proving a `requestAnimationFrame` screen: frame-loop death, an entity added mid-state, and the harness that lives outside the repo.
 - [Nix packaging](nix_packaging.md) — only when packaging a Go binary via `buildGoModule`, or pinning an external binary into a flake profile.
-- [Shell gotchas](shell_gotchas.md) — before writing separators or `=`-prefixed words in a command that may run under zsh, or `set -e` in a shell the harness keeps across calls.
+- [Shell gotchas](shell_gotchas.md) — before writing separators or `=`-prefixed words in a command that may run under zsh, or `set -e` / `export` in a shell the harness keeps across calls.
 - [HDMI capture from WSL2](hdmi_capture_wsl.md) — before viewing another computer's screen through a USB HDMI capture card on a WSL2 machine.
 - [Postgres data migrations](postgres_migrations.md) — before writing a data-changing migration (node-pg-migrate transaction model, planner traps on unnest/CTE, PGlite smoke testing).
 
