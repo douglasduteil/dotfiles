@@ -454,7 +454,6 @@ skills:
     - lean-build
     - safe-refactor
     - surgical-patch
-    - tdd
     - verify-and-stop
 recap:
   enabled: false
