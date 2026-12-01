@@ -141,9 +141,9 @@ is unavoidable, say "merge bottom-up, then retarget" in the PR body, and check
 
 A branch stacked on a PR that was later amended keeps the old copy of that
 PR's commit; rebasing on `main` does not refresh it (2026-11-30). Detect with
-`git range-diff main <pr-head> <branch>~N`; fix with
-`git rebase --onto <pr-head> <branch>~N <branch>` after a
-`git merge-tree --write-tree` dry run.
+`git range-diff main <pr-head> <branch>~N`; fix by replaying the last N
+commits onto `<pr-head>` by hand, as [agent commits](agent_commits.md#replaying-a-stack-under-the-signing-alias)
+describes: `git rebase` re-signs with the default key, not the alias's.
 
 ## Style shifts: fix in the repo's style, shift in its own PR
 

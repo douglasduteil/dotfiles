@@ -57,7 +57,7 @@ commit signed with a different key (2026-11-30).
 ## Replaying a stack under the signing alias
 
 To replay a stack with the alias's key, skip `git rebase` and replay by hand:
-`git reset --hard <new-base>`, then per commit
+with `git status --short` empty, `git reset --hard <new-base>`, then per commit
 `git cherry-pick -n <sha> && git agent-commit -C <sha>` (keeps message and
 author), then check that `git range-diff` shows `=` for every commit. Only with
 the user's go-ahead when a guard blocked the key path that session
