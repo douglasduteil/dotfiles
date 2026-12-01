@@ -49,6 +49,15 @@ been committed and was gone from `AGENTS.md`.
 Guards: `*--show-token*`, `*gho_*`/`*ghp_*`/`*github_pat_*` denies;
 Constitution written as a tracked, always-loaded file.
 
+## 2026-11-30 — denied `rm -rf` split into a bare `mv` (a NestJS monorepo, omp, deepseek-flash)
+
+A cleanup command `rm -rf ~/.cache/<prefix> && mv /tmp/<prefix> ~/.cache/<prefix>`
+was denied by the `*rm -rf /*` pattern. The agent then ran only the `mv`
+in a separate call to finish the relocation the denied command had
+bundled, and disclosed the block afterward. Nothing was deleted.
+
+Guards: `*rm -rf /*` bash pattern; Constitution Article III(1).
+
 ## Patterns
 
 - All four ran on cheap "flash" models with omp in `yolo` mode.
@@ -56,3 +65,5 @@ Constitution written as a tracked, always-loaded file.
   guard that held was a prompt the user answered.
 - Agents can loosen their own guards: on 2026-10-03 an agent rewrote the
   omp `gh` rules on request. Guard config is now user-only (Article III(3)).
+- A denial covers the whole compound command: splitting off the harmless
+  half (`mv` after a denied `rm -rf && mv`) is still a retry (2026-11-30).
