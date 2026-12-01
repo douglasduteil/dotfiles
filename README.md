@@ -173,6 +173,7 @@ What `x-update` does **not** cover -- do these by hand:
 - **Neovim plugins**: `nvim/.config/nvim/lazy-lock.json` moves only on `:Lazy sync` (the lazy.nvim checker only checks, with `notify = false`).
 - **`x-memory` dependencies**: `x-memory/bun.lock` moves only on `bun update` inside `x-memory/`.
 - **claude.ai-synced Claude Code plugins** (`scope == "synced"`): skipped on purpose -- they refuse `claude plugin update`, claude.ai updates them.
+- **Built-in Claude Code plugins** (`<name>@builtin`): skipped on purpose -- they ship inside the Claude Code binary, `claude plugin update` reports them "not found", and they update with Claude Code itself.
 - **Surviving a broken nixpkgs-unstable**: if the bumped lock fails to build (e.g. a nixpkgs fixed-output hash mismatch), `set -e` stops at `nix profile upgrade` -- the profile stays on its old generation, but the Claude Code steps never run and `packages/flake.lock` keeps the broken bump. `git checkout packages/flake.lock` returns to the last committed lock.
 - **Committing the bump**: `x-update` leaves `packages/flake.lock` modified. Commit and push it, or each machine ends up on whatever nixpkgs revision it last ran against.
 

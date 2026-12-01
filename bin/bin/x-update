@@ -36,7 +36,9 @@ echo "==> claude: refreshing every configured marketplace"
 claude plugin marketplace update
 
 echo "==> claude: updating every installed plugin"
-claude plugin list --json | jq -r '.[] | select(.scope != "synced") | .id' | while IFS= read -r plugin; do
+# `@builtin` plugins ship inside the Claude Code binary: `plugin update`
+# reports them "not found", and they move only with Claude Code itself.
+claude plugin list --json | jq -r '.[] | select(.scope != "synced" and (.id | endswith("@builtin") | not)) | .id' | while IFS= read -r plugin; do
   claude plugin update "$plugin"
 done
 
