@@ -72,6 +72,7 @@ test("a settled Analyse names a missing or absent evidence page", () => {
     "- [merged · Analyse] **1 Runs end on floor three**: measured on fresh seeds. (ref abc1234)",
     "- [pruned · Analyse] **2 Attrition ends the runs**: refuted, see [walk](evidence/walk.md). (ref abc1234)",
     "- [merged · Analyse] **3 Clashes end the runs**: confirmed, see [clash](evidence/clash.md#seeds). (ref abc1234)",
+    "- [merged · Analyse] **4 Doors end the runs**: confirmed, see [clash](evidence/clash.md) and [spec](https://example.com/README.md). (ref abc1234)",
   ].join("\n");
   expect(
     tree_faults({

@@ -127,7 +127,7 @@ export const tree_faults = ({
     ) {
       const pages = [...node.body.matchAll(/\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/g)]
         .map((match) => match[1])
-        .filter((page) => page !== undefined);
+        .filter((page) => page !== undefined && !/^[a-z][a-z\d+.-]*:/i.test(page));
       if (pages.length === 0)
         faults.push(`${at}: settled Analyse without a link to its evidence page`);
       for (const page of pages)
