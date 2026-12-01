@@ -121,6 +121,10 @@ Once a self-review round finds only polish, the next round goes to a fresh
 read-only reviewer with the full diff and an explicit defect brief
 (security, context loss, contract vs docs). It found a token leaking into
 access logs that four self-review rounds had missed.
+A defect the outside review finds outside the lines this PR changes goes to
+its own PR. On 2026-12-01 a race found that way was amended into the PR
+(+105/−13 → +153/−43); the user then asked for less code, and the PR went back
+to the smaller version with the race proposed as a separate PR.
 
 ## Get every number in a report from a command (2026-11-30)
 
