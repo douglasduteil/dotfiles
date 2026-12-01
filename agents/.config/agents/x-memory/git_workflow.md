@@ -188,3 +188,9 @@ Parallel sessions switch branches in the main checkout under you. Work in a
 remove it after the PR (`wt remove <branch>`). A `node_modules` symlink to the main checkout breaks as soon as
 dependencies differ: install in the worktree (`bun install --frozen-lockfile`
 / `npm ci`) (2026-10-03, zod added).
+
+## Reading a PR's reviews
+
+Read reviews and inline review comments with `read pr://<N>`: omp 19.2.1
+renders both by default. `gh api` is denied by a guard; on 2026-12-01 a draft
+went out without the reviewer's comments because the agent tried it there.
