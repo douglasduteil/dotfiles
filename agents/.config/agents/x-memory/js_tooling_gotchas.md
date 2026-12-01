@@ -59,6 +59,7 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 
 - omp's TS LSP is rooted at the main checkout. In a `wt` worktree its
   references and diagnostics read main's files, so they can miss edits in
-  the worktree (seen 2026-11-13 and 2026-11-20, omp 19.x). Use
-  typescript-mcp `ts_diagnostics` with an absolute `tsconfig.json` path, or
-  `tsc --noEmit` from the worktree.
+  the worktree (seen 2026-11-13 and 2026-11-20, omp 19.x). Run
+  `tsc --noEmit` from the worktree; typescript-mcp `ts_diagnostics` with an
+  absolute `tsconfig.json` path reads it too, but can hold stale buffers
+  (Editor tooling, above).

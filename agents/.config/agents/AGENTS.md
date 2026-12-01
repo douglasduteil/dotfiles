@@ -21,7 +21,7 @@ lookalike.
 
 ## Code navigation
 
-Work symbol-first on TypeScript where the harness provides it: language-server definitions, references, diagnostics, and rename before editing a symbol; AST search and edit tools when enabled, text search only for literals, config, and non-code files. In a `wt` worktree, omp's TS LSP indexes the main checkout: use typescript-mcp `ts_diagnostics` with an absolute `tsconfig.json`, or `tsc --noEmit` in the worktree. omp's exact tool names live in its `RULES.md`.
+Work symbol-first on TypeScript where the harness provides it: language-server definitions, references, diagnostics, and rename before editing a symbol; AST search and edit tools when enabled, text search only for literals, config, and non-code files. In a `wt` worktree, omp's TS LSP indexes the main checkout: run `tsc --noEmit` in the worktree. omp's exact tool names live in its `RULES.md`.
 
 ## Workflow
 
