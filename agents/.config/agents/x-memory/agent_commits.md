@@ -50,6 +50,19 @@ with `~/.ssh/github` via `git agent-commit` / `git agent-push`
 (machine-local, untracked aliases), never read the key, never change
 git config. The violation was the lie, not the key.
 
+Getting the configured key's fingerprint from the key file is a credential
+read: compare `%GK` across commits instead, and ask the user about any
+commit signed with a different key (2026-11-30).
+
+## Replaying a stack under the signing alias
+
+To replay a stack with the alias's key, skip `git rebase` and replay by hand:
+`git reset --hard <new-base>`, then per commit
+`git cherry-pick -n <sha> && git agent-commit -C <sha>` (keeps message and
+author), then check that `git range-diff` shows `=` for every commit. Only with
+the user's go-ahead when a guard blocked the key path that session
+(2026-11-30).
+
 ## The eval `commit` namespace: selective commits in a shared worktree
 
 `commit.draft()` in eval (JS/Python) journals your edits and commits only those lines. Two traps:
