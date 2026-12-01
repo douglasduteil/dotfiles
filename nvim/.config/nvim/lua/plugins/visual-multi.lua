@@ -2,7 +2,7 @@ return {
   "mg979/vim-visual-multi",
   branch = "master",
   init = function()
-    vim.g.VM_mouse_mappings = 1 -- Ctrl+LeftClick add cursor, closest to VSCode Alt+Click
+    vim.g.VM_mouse_mappings = 1
     vim.g.VM_maps = {
       -- "Find Under"/"Select All" are permanent normal-mode maps (plugin-wide,
       -- always on) -- binding them to <C-d>/<C-a> would permanently shadow
@@ -13,6 +13,7 @@ return {
       ["Visual Find"] = "<C-d>",
       ["Visual All"] = "<C-a>",
       ["Add Cursor Down"] = "<C-Down>",
+      ["Mouse Cursor"] = "<M-LeftMouse>", -- VSCode Alt+Click; Ctrl+Click is go-to-definition
       ["Add Cursor Up"] = "<C-Up>",
       ["Skip Region"] = "<C-k>", -- closest to VSCode Ctrl+K Ctrl+D (skip, next)
     }
