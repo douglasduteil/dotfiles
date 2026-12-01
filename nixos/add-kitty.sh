@@ -17,8 +17,7 @@ add_package() {
   if grep -qE "^[[:space:]]*${option}[[:space:]]*=" "$config"; then
     "${sudo[@]}" sed -i -E \
       "s/^( *$option *= *(with [^;]*; *)?\[)/\\1 $pkg/" "$config"
-  fi
-  if ! grep -qF "$pkg" "$config"; then
+  else
     "${sudo[@]}" sed -i -E "\$ s/^(\})/  $option = [ $pkg ];\n\\1/" "$config"
   fi
   grep -qF "$pkg" "$config" || { echo "insert failed: $pkg in $config" >&2; exit 1; }
