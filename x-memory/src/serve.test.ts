@@ -96,4 +96,12 @@ describe("x-memory serve", () => {
     ).toBe(404);
     expect((await get("/elsewhere/problems")).status).toBe(404);
   });
+
+  test("a request naming another host is refused, as a DNS-rebound page would send", async () => {
+    const response = await fetch(new URL("/", server.url), {
+      headers: { host: "rebound.example" },
+    });
+    expect(response.status).toBe(403);
+    expect((await get("/")).status).toBe(200);
+  });
 });

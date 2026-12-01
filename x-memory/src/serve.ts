@@ -126,7 +126,10 @@ export function serveDatabases({
   port: number;
 }) {
   return Bun.serve({
-    fetch(request) {
+    fetch(request, server) {
+      const host = request.headers.get("host");
+      if (host !== `127.0.0.1:${server.port}` && host !== `localhost:${server.port}`)
+        return new Response("Forbidden host", { status: 403 });
       const url = new URL(request.url);
       if (url.pathname === "/")
         return page(
