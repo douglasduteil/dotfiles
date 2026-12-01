@@ -258,5 +258,3 @@
   conflictstyle = diff3
 [includeIf "gitdir:~/.config/claude/plugins/marketplaces/"]
 	path = ~/.config/git/marketplaces.gitconfig
-[url "https://github.com/mattpocock/skills.git"]
-	insteadOf = git@github.com:mattpocock/skills.git
