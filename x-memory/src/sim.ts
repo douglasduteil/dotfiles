@@ -277,10 +277,17 @@ export function observeAttempt(
   }
 }
 
+const searchableValues = (value: unknown): string[] =>
+  typeof value === "string"
+    ? [value]
+    : value !== null && typeof value === "object"
+      ? Object.values(value).flatMap(searchableValues)
+      : [];
+
 export function searchSim(problems: Problem[], search: string): Problem[] {
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
   return problems.filter((p) => {
-    const text = JSON.stringify(p).toLowerCase();
+    const text = searchableValues(p).join("\n").toLowerCase();
     return terms.every((t) => text.includes(t));
   });
 }

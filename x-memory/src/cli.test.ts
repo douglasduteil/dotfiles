@@ -312,6 +312,7 @@ describe("x-memory SIM", () => {
     expect(xMemory("query", "keep", "why").stdout).toStartWith(
       "G1 Lost rationale",
     );
+    expect(xMemory("query", "checkPlan").stdout).toBe("No SIM entry found.\n");
     expect(xMemory("query", "--scope", "global").stdout).not.toContain("P1");
     expect(xMemory("query", "nothing-like-this").stdout).toBe(
       "No SIM entry found.\n",
