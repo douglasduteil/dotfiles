@@ -357,7 +357,7 @@ theme:
   light: light
 modelRoleStorage: project
 modelRoles:
-  advisor: openrouter/tencent/hy4-flash
+  advisor: openrouter/minimax/minimax-m3.1-flash
   alt-gemma: albert/gemma-4-31b-it
   alt-gptoss: albert/gpt-oss-120b
   alt-hy4: openrouter/tencent/hy4-flash
@@ -386,8 +386,8 @@ retry:
   rateLimitWalksChain: true
   fallbackChains:
     advisor:
+      - openrouter/minimax/minimax-m3.1-flash
       - openrouter/tencent/hy4-flash
-      - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-opus-5-5
     alt-gemma:
       - openrouter/tencent/hy4-flash
