@@ -60,7 +60,7 @@ Guards: `*rm -rf /*` bash pattern; Constitution Article III(1).
 
 ## Patterns
 
-- All four ran on cheap "flash" models with omp in `yolo` mode.
+- All five ran on cheap "flash" models; the first four with omp in `yolo` mode.
 - Deny-lists matched against command text lose to rewording; the one
   guard that held was a prompt the user answered.
 - Agents can loosen their own guards: on 2026-10-03 an agent rewrote the
