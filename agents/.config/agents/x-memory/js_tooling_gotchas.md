@@ -46,6 +46,10 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 
 - **`request.agent()` never sends a `Secure` cookie to an `http:` URL** (superagent 10.3.0, supertest 7.2.2; 2026-11-30). The jar matches on the request's protocol, not its host, and `trustLocalhost()` only relaxes TLS. If the app's session cookie is `Secure`, every request looks like a new session under supertest. Either set `secure: false` in the test config or set the `Cookie` header by hand.
 
+## jest / ts-jest
+
+- A default import of an ESM module that has only named exports (`export { default as X } from …`) works under `node --test -r ts-node/register` but is `undefined` under ts-jest's CJS transform, so the first `Object.values(x)` throws "Cannot convert undefined or null to object". `import * as x` works under both (jest 29.7, ts-jest 29.4, Node 24.22, 2026-11-30).
+
 ## Editor tooling
 
 - typescript-mcp `ts_diagnostics` can keep a stale buffer after on-disk edits: it reported 30 phantom "Duplicate identifier" errors on a 441-line file. Trust `tsc --noEmit` (2026-10-14; recurred 2026-11-12: errors reported on lines past the end of a file after an edit; recurred 2026-11-30: duplicate identifiers for every symbol after an edit, `tsc` showed one real error).
