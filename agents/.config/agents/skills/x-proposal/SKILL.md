@@ -1,6 +1,6 @@
 ---
 name: x-proposal
-description: Create or continue a durable change-proposal folder under `.agents/x-proposal/<slug>/` — an OpenSpec-style, cross-tool stand-in for "plan mode": the planning mechanism itself in opencode (no native plan mode), and where Claude Code's plan mode can persist a proposal past its ephemeral plan file. Merges `x-grill`'s interview loop with `to-spec`'s synthesis template, and always produces an OpenSpec-rigor `tasks.md`. Use for "let's plan X", "write a proposal for X", "/x-proposal", or any plan-mode-shaped request in a tool without plan mode.
+description: Create or continue a durable change-proposal folder under `.agents/x-proposal/<slug>/` — an OpenSpec-style, cross-tool stand-in for "plan mode": the planning mechanism itself in opencode (no native plan mode), and where Claude Code's plan mode can persist a proposal past its ephemeral plan file. Runs `x-grill`'s interview loop and always produces an OpenSpec-rigor `tasks.md`. Use for "let's plan X", "write a proposal for X", "/x-proposal", or any plan-mode-shaped request in a tool without plan mode.
 user-invocable: true
 argument-hint: <topic or slug>
 ---
