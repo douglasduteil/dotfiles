@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const MODES = ["Analyse", "Do", "Probe"] as const;
@@ -72,12 +73,14 @@ const frontier_of = (lines: readonly string[]) => {
     .filter((n) => n !== undefined);
 };
 
-/** Every way `docs/tree.md` breaks the x-arbor format; empty when it holds. */
+/** Every way an x-arbor tree breaks the format; empty when it holds. */
 export const tree_faults = ({
   has_commit,
+  has_file,
   text,
 }: {
   has_commit: (hash: string) => boolean;
+  has_file: (path: string) => boolean;
   text: string;
 }): readonly string[] => {
   const lines = text.trimEnd().split("\n");
@@ -118,6 +121,18 @@ export const tree_faults = ({
       )
         faults.push(`${at}: settled without insight`);
     }
+    if (
+      node.mode === "Analyse" &&
+      (node.status === "merged" || node.status === "pruned")
+    ) {
+      const pages = [...node.body.matchAll(/\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/g)]
+        .map((match) => match[1])
+        .filter((page) => page !== undefined);
+      if (pages.length === 0)
+        faults.push(`${at}: settled Analyse without a link to its evidence page`);
+      for (const page of pages)
+        if (!has_file(page)) faults.push(`${at}: evidence page ${page} missing`);
+    }
     const refs = /\bref ([^)]+)\)/.exec(node.body)?.[1] ?? "";
     if (refs.startsWith("#")) continue;
     for (const part of refs.split(/,\s*/)) {
@@ -152,12 +167,17 @@ export const tree_faults = ({
 };
 
 if (import.meta.main) {
-  const path = resolve(Bun.argv[2] ?? "docs/tree.md");
+  const path = resolve(Bun.argv[2] ?? ".agents/x-arbor/tree.md");
   const has_commit = (hash: string) =>
     Bun.spawnSync(["git", "cat-file", "-e", `${hash}^{commit}`], {
       cwd: dirname(path),
     }).exitCode === 0;
-  const faults = tree_faults({ has_commit, text: await Bun.file(path).text() });
+  const has_file = (page: string) => existsSync(resolve(dirname(path), page));
+  const faults = tree_faults({
+    has_commit,
+    has_file,
+    text: await Bun.file(path).text(),
+  });
   for (const fault of faults) console.log(fault);
   process.exit(faults.length === 0 ? 0 : 1);
 }

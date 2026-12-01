@@ -120,6 +120,9 @@ Sort every memory by **mode** first, then by kind:
 | Preference: one normative rule | wiki topic page | `x-conventions` router |
 | Gotcha: verified tool behaviour | wiki tool page, version-stamped | `x-conventions` router |
 | Decision and its reason | `.agents/docs/adr/` | on demand |
+| Evidence for an open question | `.agents/x-research/`, or the evidence folder of a tracked project wiki | `x-research` |
+| Plan for one change, its steps | `.agents/x-proposal/<slug>/` | `x-proposal` |
+| Order of work, trials and what each taught | `.agents/x-arbor/tree.md` | `x-arbor` |
 | Episode: what happened in a session | `x-memory` session index | `x-memory sessions query` |
 | Harness edit: why it was made, what it did | SIM (`sim.db`, see `x-memory-tool.md`) | `x-memory query` |
 | Tutorial for the human | outside agent load paths | never |

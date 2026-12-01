@@ -1,6 +1,6 @@
 ---
 name: x-arbor
-description: Hypothesis tree of a project's work. Use in a project that keeps a `docs/tree.md` - at session start, and when the owner brings an idea or reaction to try, a verdict, a bug, something to study, a known change, a question, or asks what is next - and when the user asks to start a tree. There it replaces `x-grill` as the default for design talk.
+description: Hypothesis tree of a project's work. Use in a project that keeps an `.agents/x-arbor/tree.md` (or the tree its `AGENTS.md` names) - at session start, and when the owner brings an idea or reaction to try, a verdict, a bug, something to study, a known change, a question, or asks what is next - and when the user asks to start a tree. There it replaces `x-grill` as the default for design talk.
 ---
 
 # Arbor
@@ -23,9 +23,10 @@ steps, and end with **Audit**. A message holding several rows takes them top to 
 
 ## Words
 
-- **Tree**: `docs/tree.md` (or beside the wiki the project's `AGENTS.md` names), tracked, at most
-  150 lines: a `## Frontier`, then the `## Nodes`. Root: the project's objective. Branches:
-  directions. Leaves: trials.
+- **Tree**: `.agents/x-arbor/tree.md`, local and untracked, unless the owner or the project's
+  `AGENTS.md` names another path (a tracked `docs/tree.md`, say). At most 150 lines: a
+  `## Frontier`, then the `## Nodes`. Root: the project's objective. Branches: directions.
+  Leaves: trials.
 - **Node**: one line,
   `- [<status> · <mode>] **<n> <claim>**: <insight>. (said <tool>:<session>@<MM-DDTHH:MM>; ref <commit>)`.
   Status: `pending`, `trying`, `merged`, `pruned`. A pending or trying node's text is its
@@ -97,8 +98,11 @@ The claim is fixed: a stalled dev check changes the build, and the claim stays a
 
 1. Probe: the cheapest thing the owner can see or run in one step, beside what exists, built the
    way the project's `AGENTS.md` says. A game, product or tool the owner names is read at its own
-   source first. Analyse: primary sources or measures, written into an evidence page of the wiki.
-   Do: built to the project's bar.
+   source first. Analyse: primary sources or measures, written by `x-research` into the node's
+   evidence page, which sits beside the tree: `.agents/x-research/` for a local tree, the
+   evidence folder of the wiki the project's `AGENTS.md` names for a tracked one. The wiki gets
+   only what the evidence makes true now, through `x-memory-curate`. Do: built to the project's
+   bar.
 2. Run the dev check until it passes.
 3. Reply: the mode, how to see the result, what the gate needs. A Probe's reply ends with
    "y keeps it · n drops it". When the owner asks to engage critically, add up to three
@@ -108,8 +112,10 @@ Done when the dev check passes, the gate can run, and the reply says how to run 
 
 ## Gate
 
-1. Keep: merge the node's work and rewrite the wiki to say what is now true. Drop: delete its
-   work. Change: write the change as a child node.
+1. Keep: merge the node's work and rewrite the wiki to say what is now true, through
+   `x-memory-curate`: it picks the tier; on a Probe the owner's keep confirms the draft, on an
+   Analyse or a Do the reply proposes it and the owner confirms. Drop: delete its work. Change:
+   write the change as a child node.
 2. Set the node `merged` or `pruned`, write its insight (predicted against seen) and ref, and
    rewrite each parent's insight
    up to the root.
@@ -147,10 +153,13 @@ Done when the audit and the project's checks pass.
 ## Limits
 
 - The owner alone settles a Probe, reorders the frontier, or changes the root.
-- A commit carries code with its tree and wiki lines; an Analyse's evidence page is the one
-  docs-only commit.
-- Hand-offs: `x-research` for an Analyse node that needs a durable hypothesis trail of its own,
-  `x-prototype` for a UI Probe with variants, `x-proposal` for a Do too big for one session.
+- A commit carries code with its wiki lines, and with its tree lines when the tree is tracked; an
+  Analyse's evidence page, when tracked, is the one docs-only commit.
+- Hand-offs: `x-research` writes every Analyse's evidence (Execute), a lookup or a hypothesis
+  branch when the measure must pick between explanations; `x-prototype` for a UI Probe with variants;
+  `x-proposal` for a Do too big for one session: the node links its `proposal.md`, `tasks.md`
+  holds the steps inside the node, the frontier keeps the order, and the node settles when the
+  proposal archives.
 - Editing this skill: its Self-Improvement Memory is the global `x-memory` SIM (`x-memory
   query --scope global`, `record`, `observe`, global wiki page `x-memory-tool.md`); query it
   before the edit, record the edit once it lands.

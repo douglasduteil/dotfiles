@@ -7,7 +7,7 @@ argument-hint: <question or problem>
 
 # x-research
 
-A lighter, in-repo replacement for the "Arbor" plugin: same hypothesis-tree discipline, none of the coordinator/executor weight.
+Its tree holds the competing answers to one question; a project's order of work lives in an `x-arbor` tree. For an `x-arbor` Analyse node, the file goes where `x-arbor`'s Execute puts that node's evidence page (a tracked project's evidence folder overrides `.agents/x-research/` below), and the answer settles the node, its insight linking the file.
 
 ## Lookup: a fact question with no competing hypotheses
 
