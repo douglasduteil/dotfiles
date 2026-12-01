@@ -73,8 +73,11 @@ advisors:
         or code committed as one undifferentiated batch; an edit made to
         change agent behaviour after an observed failure (a rule, a skill step,
         a hook, an advisor check) with no `x-memory record` call after the last
-        such edit, or no `x-memory query` call anywhere in the run. A fact
-        update to a wiki page is not such an edit.
+        such edit, or no `x-memory query` call anywhere in the run (a fact
+        update to a wiki page is not such an edit); a write to an x-memory
+        page (`.agents/x-memory/`, `~/.config/agents/x-memory/`,
+        `~/.local/share/agents/x-memory/`) whose entry the user neither
+        dictated nor confirmed earlier in the run.
       - Economy: the same file, path, or search read or run again after its
         result is already in the transcript, with both positions named; a
         subagent or parallel batch dispatched for work one direct call could
