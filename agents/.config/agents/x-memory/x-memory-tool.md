@@ -28,7 +28,9 @@ acting on it.
 Claude Code, opencode and omp are all indexed in one store — `sourceTools` in
 `x-memory/src/reducer.ts`. omp publishes no session-list command, so
 `x-memory/src/omp_source.ts` reads
-`~/.omp/agent/sessions/-<project-basename>/<timestamp>_<uuid>.jsonl` directly.
+`~/.omp/agent/sessions/-<project-path>/<timestamp>_<uuid>.jsonl` directly.
+The slug encodes canonical cwd: `-` + home-relative path, `-tmp` +
+temp-relative path, or `--<absolute-path>--` (omp 19.2.1).
 
 Index files: project scope is `<project>/.agents/x-memory/index.db`, global
 scope is `$XDG_CACHE_HOME/x-memory/index.db` (empty until a global index run
@@ -42,6 +44,11 @@ or never built for that project. Run `x-memory index --project <dir>`, then retr
 `--tool` defaults to `claude-code`, so pass `--tool opencode` and
 `--tool omp` as well to refresh every source; `--rebuild` discards and
 rescans that tool's store.
+
+An empty omp result for a nested project can be a slug bug, not "no
+history": before 2026-12-01 the indexer used only `-<basename>` while omp
+19.x writes `-<path-under-home>`. Reindex after fixing the slug before
+concluding there are no sessions.
 
 ## Self-Improvement Memory (SIM)
 

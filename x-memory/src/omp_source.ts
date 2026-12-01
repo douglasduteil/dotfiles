@@ -1,14 +1,32 @@
 import { readdir } from "node:fs/promises";
-import { homedir } from "node:os";
-import { basename, join } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import type { SourceSession } from "./index_action";
 
-// omp keeps no session-list/export CLI, so we read its on-disk JSONL
-// sessions directly: `~/.omp/agent/sessions/<slug>/<timestamp>_<uuid>.jsonl`,
-// where slug is "-" + the project cwd's basename (e.g.
-// /home/<user>/.dotfiles -> `-.dotfiles`; bare `-` is the home dir).
+// omp stores sessions at ~/.omp/agent/sessions/<slug>/<timestamp>_<uuid>.jsonl.
+// The slug encodes canonical cwd: `-` + home-relative path, `-tmp` +
+// temp-relative path, or `--<absolute-path>--` outside both roots (omp 19.2.1).
+const encode_session_dir_name = (prefix: string, path: string): string => {
+  const encoded = path.replace(/[/\\:]/g, "-");
+  if (encoded === "") return prefix;
+  return prefix.endsWith("-") ? `${prefix}${encoded}` : `${prefix}-${encoded}`;
+};
+
+const is_within = (root: string, target: string): boolean => {
+  const rel = relative(root, target);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+};
+
 export function ompSessionsDir(project: string): string {
-  return join(homedir(), ".omp", "agent", "sessions", `-${basename(project)}`);
+  const cwd = resolve(project);
+  const temp_root = resolve(tmpdir());
+  const home = resolve(homedir());
+  const slug = is_within(temp_root, cwd)
+    ? encode_session_dir_name("-tmp", relative(temp_root, cwd))
+    : is_within(home, cwd)
+      ? encode_session_dir_name("-", relative(home, cwd))
+      : `--${cwd.replace(/^[/\\]/, "").replace(/[/\\:]/g, "-")}--`;
+  return join(homedir(), ".omp", "agent", "sessions", slug);
 }
 
 // Pure parsing/validation, split out from the filesystem wrappers below
