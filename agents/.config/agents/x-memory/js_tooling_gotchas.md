@@ -54,3 +54,11 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 
 - typescript-mcp `ts_diagnostics` can keep a stale buffer after on-disk edits: it reported 30 phantom "Duplicate identifier" errors on a 441-line file. Trust `tsc --noEmit` (2026-10-14; recurred 2026-11-12: errors reported on lines past the end of a file after an edit; recurred 2026-11-30: duplicate identifiers for every symbol after an edit, `tsc` showed one real error).
 - `xd://lsp` hover/references without a `line` argument match on line 1 and return "Symbol not found"; pass the definition's line or use `symbols` first. Diagnostics and `symbols` need no line. (2026-11-18.)
+
+## omp worktrees
+
+- omp's TS LSP is rooted at the main checkout. In a `wt` worktree its
+  references and diagnostics read main's files, so they can miss edits in
+  the worktree (seen 2026-11-13 and 2026-11-20, omp 19.x). Use
+  typescript-mcp `ts_diagnostics` with an absolute `tsconfig.json` path, or
+  `tsc --noEmit` from the worktree.
