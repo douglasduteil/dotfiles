@@ -139,6 +139,12 @@ Prefer opening against `main` and waiting for the base to merge; when a stack
 is unavoidable, say "merge bottom-up, then retarget" in the PR body, and check
 `gh pr view <base> --json state` before every push to a stacked branch.
 
+A branch stacked on a PR that was later amended keeps the old copy of that
+PR's commit; rebasing on `main` does not refresh it (2026-11-30). Detect with
+`git range-diff main <pr-head> <branch>~N`; fix with
+`git rebase --onto <pr-head> <branch>~N <branch>` after a
+`git merge-tree --write-tree` dry run.
+
 ## Style shifts: fix in the repo's style, shift in its own PR
 
 A fix follows the style the codebase already has. Moving the codebase to a
