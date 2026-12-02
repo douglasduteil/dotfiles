@@ -13,7 +13,7 @@ A PR here is one signed commit whose message already is the description. The PR 
 1. Name and base the branch per `x-conventions` (`<github-user>/<kebab-slug>` off `origin/main`, no upstream on `main`). A stacked base follows `git_workflow.md` § "Stacked PRs".
 2. Get the branch to one commit: squash fix-ups into it (`git reset --soft <merge-base>`, then recommit with `x-commit`).
 3. Read `git diff origin/main...HEAD` against the commit body. A hunk the body does not explain is dead code to drop or a sentence to add.
-4. Check the signature: `git log --format='%h %G?' origin/main..HEAD` shows `G`. Anything else: amend with `git agent-commit --amend --no-edit`.
+4. Check the signature: `git log --format='%h %G?' origin/main..HEAD` shows `G` or `U`. Anything else: amend with `git commit --amend --no-edit`.
 
 Done when the branch holds one `G` commit and every hunk is explained by its body.
 
@@ -31,7 +31,7 @@ Done when the title and body match the commit, every link resolves, and the befo
 GitHub's API cannot upload images, so screenshots live on a side branch and the body links them by commit.
 
 1. Take each shot of the same screen and state twice: on `origin/main` (before) and on the branch (after), with the browser tool, or the screenshot harness the project's `AGENTS.md` names. Name the files by state and screen: `before-<screen>.png`, `after-<screen>.png`.
-2. In its own worktree, so the PR checkout never switches (`wt switch --create <github-user>/<slug>-screenshots --base origin/main --no-cd`), commit only the images and push that branch with `git agent-push -u origin <branch>`.
+2. In its own worktree, so the PR checkout never switches (`wt switch --create <github-user>/<slug>-screenshots --base origin/main --no-cd`), commit only the images and push that branch with `git push -u origin <branch>`.
 3. Link each image as `https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<file>.png`, pinned to the screenshots commit's sha, in a two-column table:
 
 ```markdown
@@ -48,7 +48,7 @@ Done when every image loads from its raw URL and each row shows the same screen 
 
 ## 4. Open
 
-1. Push the branch: `git agent-push -u origin <branch>`, or `git agent-push --force-with-lease` after a squash.
+1. Push the branch: `git push -u origin <branch>`, or `git push --force-with-lease` after a squash.
 2. `gh pr create --base <base> --title "<subject>" --body-file <file>` (add `--draft` for step 2.4). Updating an open PR: `gh pr edit <n> --title … --body-file …`.
 3. Open the PR in a browser or `gh pr view <n>` and confirm it shows the body and the images.
 
