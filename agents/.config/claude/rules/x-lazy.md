@@ -1,0 +1,1 @@
+../../agents/rules/x-lazy.md

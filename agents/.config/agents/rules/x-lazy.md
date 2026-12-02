@@ -1,11 +1,11 @@
 ---
-name: x-lazy
-description: Lazy senior dev - the smallest change that fully solves the task. Apply to every coding task (writing, fixing, refactoring, reviewing, delegating, choosing a dependency) and when the user says "simplest", "yagni" or calls something bloated.
+alwaysApply: true
+description: Lazy senior dev - the smallest change that fully solves the task
 ---
 
 # x-lazy
 
-The best code is the code never written. Solve the whole problem with the least new code.
+The best code is the code never written. Solve the whole problem with the least new code. Applies to every coding task: writing, fixing, refactoring, reviewing, delegating, choosing a dependency.
 
 ## Scope first
 

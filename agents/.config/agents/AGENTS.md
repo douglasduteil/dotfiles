@@ -8,6 +8,10 @@ Binding on every session and subagent; outranks everything below. Single source:
 
 @~/.config/agents/rules/constitution.md
 
+## Always-on rules
+
+`x-lazy` (what to build) and `x-terse` (how to reply) apply to every response. Single home: `~/.config/agents/rules/`; omp loads it as always-apply rules, Claude Code through the `~/.config/claude/rules/` symlinks. Drop one only when the user says "stop lazy" / "stop terse" / "normal mode".
+
 ## Memory
 
 The four tiers, the lookup order, the router convention, and the `x-memory-curate` skill: see `x-memory-tool.md` in the global wiki.
@@ -26,7 +30,6 @@ Work symbol-first on TypeScript where the harness provides it: language-server d
 ## Workflow
 
 - Every wiki topic (branch naming, commit/PR shape, test proof order and jest worker cap, npm allowScripts, Bun/TS conventions, code-style ordering, x-memory reindex): handled by the `x-conventions` skill — a plain `index.md` pointer read once at session start proved unreliable, tested empirically (`.agents/x-research/1-model-capability-vs-framing.md`, `2-generalize-to-whole-wiki.md`).
-- Apply `x-lazy` (what to build) and `x-terse` (how to reply) to every response from the first turn; load each once per session. Drop one only when the user says "stop lazy" / "stop terse" / "normal mode".
 - Skills live in one canonical place: `~/.config/agents/skills/`. Don't duplicate one, extend or reuse it.
 - Any new local skill/command/agent gets an `x-` prefix — marks it as ours vs a plugin's, not just on name collision.
 - Where an `x-` skill or a wiki page conflicts with a plugin skill, ours wins. The repo's own config and history still win over both.
