@@ -357,57 +357,57 @@ theme:
   light: light
 modelRoleStorage: project
 modelRoles:
-  advisor: openrouter/minimax/minimax-m3.1-flash
-  alt-gemma: albert/gemma-4-31b-it
-  alt-gptoss: albert/gpt-oss-120b
+  advisor: openrouter/deepseek/deepseek-v4.1-flash-1017
+  alt-glm: openrouter/z-ai/glm-5.3-flash
   alt-hy4: openrouter/tencent/hy4-flash
+  alt-solar: openrouter/upstage/solar-mini-4-5
   default: anthropic/claude-opus-5-5
-  smol: "albert/gemma-4-31b-it,openrouter/tencent/hy4-flash,openrouter/~deepseek/deepseek-flash-latest"
+  smol: openrouter/deepseek/deepseek-v4-flash-0731
   slow: anthropic/claude-opus-5-5:auto
   plan: anthropic/claude-opus-5-5:auto
-  tiny: albert/gemma-4-31b-it
-  commit: albert/gemma-4-31b-it
-  memory: albert/gemma-4-31b-it
+  tiny: openrouter/deepseek/deepseek-v4-flash-0731
+  commit: openrouter/deepseek/deepseek-v4-flash-0731
+  memory: openrouter/deepseek/deepseek-v4-flash-0731
 cycleOrder:
   - smol
   - default
   - alt-hy4
-  - alt-gemma
-  - alt-gptoss
+  - alt-glm
+  - alt-solar
   - slow
 modelTags:
-  alt-gemma:
-    name: Gemma 31B
-  alt-gptoss:
-    name: GPT-OSS 120B
+  alt-glm:
+    name: GLM-5.3 Flash
   alt-hy4:
     name: Hy4 Flash
+  alt-solar:
+    name: Solar Mini 4.5
 retry:
   rateLimitWalksChain: true
   fallbackChains:
     advisor:
-      - openrouter/minimax/minimax-m3.1-flash
+      - openrouter/z-ai/glm-5.3-flash
       - openrouter/tencent/hy4-flash
       - anthropic/claude-opus-5-5
-    alt-gemma:
-      - openrouter/tencent/hy4-flash
-      - openrouter/~deepseek/deepseek-flash-latest
-      - anthropic/claude-opus-5-5
-    alt-gptoss:
+    alt-glm:
       - openrouter/tencent/hy4-flash
       - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-opus-5-5
     alt-hy4:
       - openrouter/~deepseek/deepseek-flash-latest
-      - albert/gemma-4-31b-it
+      - openrouter/deepseek/deepseek-v4-flash-0731
+      - anthropic/claude-opus-5-5
+    alt-solar:
+      - openrouter/tencent/hy4-flash
+      - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-opus-5-5
     commit:
-      - albert/deepseek-v4-flash-0731
+      - openrouter/tencent/hy4-flash
       - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-sonnet-5
     default:
       - openrouter/tencent/hy4-flash
-      - albert/gemma-4-31b-it
+      - openrouter/deepseek/deepseek-v4-flash-0731
       - anthropic/claude-opus-5-5
     memory:
       - openrouter/tencent/hy4-flash
@@ -418,13 +418,11 @@ retry:
       - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-sonnet-5
     smol:
-      - openrouter/upstage/solar-mini-4-5
-      - albert/deepseek-v4-flash-0731
       - openrouter/tencent/hy4-flash
       - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-sonnet-5
     tiny:
-      - albert/deepseek-v4-flash-0731
+      - openrouter/tencent/hy4-flash
       - openrouter/~deepseek/deepseek-flash-latest
       - anthropic/claude-sonnet-5
 advisor:
@@ -432,8 +430,8 @@ advisor:
 task:
   completionProbe: false
   agentModelOverrides:
-    scout: albert/gemma-4-31b-it
-    cavecrew-investigator: albert/gemma-4-31b-it
+    scout: openrouter/deepseek/deepseek-v4-flash-0731
+    cavecrew-investigator: openrouter/deepseek/deepseek-v4-flash-0731
   disabledAgents: []
 symbolPreset: unicode
 composer:
