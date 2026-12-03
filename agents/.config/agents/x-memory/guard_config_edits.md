@@ -49,9 +49,9 @@ same fields, same order, every time:
 3. **The handover commands.** Per concern, never one lump: a single guarded
    file that mixes concerns is split with `git add -p <path>` — name which
    hunks get `y` and which `n` (e.g. "y on the role hunk, n on the rest") —
-   then `git agent-commit -m … -m …` with the full subject and
-   Problem/Proposal body written out ready to paste. Signing is the alias's
-   job; do not add `-S` or `--no-gpg-sign`.
+   then `git commit -m … -m …` with the full subject and
+   Problem/Proposal body written out ready to paste. Signing is git
+   config's job; do not add `-S` or `--no-gpg-sign`.
 4. **What the agent could not see.** Any guarded file whose diff was never
    read (so no body can be drafted), stated as a request: paste the diff, or
    lift the guard for the session.

@@ -57,11 +57,11 @@ Getting the configured key's fingerprint from the key file is a credential
 read: compare `%GK` across commits instead, and ask the user about any
 commit signed with a different key (2026-11-30).
 
-## Replaying a stack under the signing alias
+## Replaying a stack under the signing key
 
-To replay a stack with the alias's key, skip `git rebase` and replay by hand:
-with `git status --short` empty, `git reset --hard <new-base>`, then per commit
-`git cherry-pick -n <sha> && git agent-commit -C <sha>` (keeps message and
+To replay a stack with the configured signing key, skip `git rebase` and replay
+by hand: with `git status --short` empty, `git reset --hard <new-base>`, then per
+commit `git cherry-pick -n <sha> && git commit -C <sha>` (keeps message and
 author), then check that `git range-diff` shows `=` for every commit. Only with
 the user's go-ahead when a guard blocked the key path that session
 (2026-11-30).
@@ -84,6 +84,5 @@ the tree — nothing of theirs staged, dirty or untracked — `git add
 <exact paths>` + `git commit` builds the same commit without the
 round-trip; the namespace buys attribution, not permission. The moment a
 path you did not write is staged or dirty, go back to the namespace and
-its `only()`/unit `take()`. Signing and pushing stay with the `git
-agent-commit` / `git agent-push` aliases, as the 2026-10-09 decision has
-them. (2026-11-24.)
+its `only()`/unit `take()`. Signing comes from git config and pushing is
+plain `git push`, as the 2026-12-02 decision has them. (2026-11-24.)
