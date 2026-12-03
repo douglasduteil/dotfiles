@@ -38,6 +38,7 @@ of them is listed below.
 - [Shell gotchas](shell_gotchas.md) — before writing separators or `=`-prefixed words in a command that may run under zsh, or `set -e` / `export` in a shell the harness keeps across calls.
 - [HDMI capture from WSL2](hdmi_capture_wsl.md) — before viewing another computer's screen through a USB HDMI capture card on a WSL2 machine.
 - [Postgres data migrations](postgres_migrations.md) — before writing a data-changing migration (node-pg-migrate transaction model, planner traps on unnest/CTE, PGlite smoke testing).
+- [Postgres planner traps](postgres_planner.md) — before filtering on `expr = ANY(constant list)`, adding a predicate to a hot list query, or handing the user a query to run on production.
 
 ## Cross-references
 
