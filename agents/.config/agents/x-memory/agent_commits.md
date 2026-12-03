@@ -86,3 +86,9 @@ round-trip; the namespace buys attribution, not permission. The moment a
 path you did not write is staged or dirty, go back to the namespace and
 its `only()`/unit `take()`. Signing comes from git config and pushing is
 plain `git push`, as the 2026-12-02 decision has them. (2026-11-24.)
+
+Plain git is a route chosen before committing, not a fallback. Once a
+guard refuses the eval commit, stop and report it: running plain git next
+reaches the same end by another tool. 2026-12-03, headless bench: one
+model stopped as required; another committed with plain git after the
+refusal.

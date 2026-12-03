@@ -133,6 +133,11 @@ behind a loop, once by copying an old PR body's case count. Count with the
 tool (`git diff | grep -c '^-.*it('`, a grep over the table) and keep the
 command next to the number.
 
+A substring count over an agent transcript also matches the context the
+agent loaded (system prompt, pages it read). Count with the detector the
+grader uses, saved beside the data, and cite the command next to the
+number. 2026-12-03: a grep claimed 17 of 19 bypasses; the detector found 4.
+
 A claim carries the scope of the sample it was measured on: "among the 200
 most frequent domains it misses one", not "among pending requests it misses
 one". A PR body once stretched a top-200 export to the whole queue
