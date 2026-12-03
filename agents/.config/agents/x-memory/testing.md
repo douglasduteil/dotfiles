@@ -84,6 +84,14 @@ one TS-service session (2026-09-22/23), all green for months:
 
 Pick assertions only the post-action state can satisfy.
 
+## A red e2e test may be the harness
+
+Before debugging a change, run the failing scenario on `main` in the same
+setup. Red there too means the run, not the change: compare the setup with
+the CI job that runs it (cwd, build step, one file per process). On
+2026-12-02 every filter scenario failed on a branch and on `main` alike:
+the tests ran from a subfolder, and every asset returned 404.
+
 ## Reproduce CI-only flakes by pinning CPUs
 
 A flake seen only on a slow CI runner usually reproduces locally under

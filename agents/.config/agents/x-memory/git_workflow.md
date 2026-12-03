@@ -18,7 +18,9 @@ skills include `worktrunk` and `wt-switch-create`. Docs: https://worktrunk.dev.
   outside its implied path with `⚑`.
 - Shell integration (`wt config shell install`, auto-cd) was NOT installed
   as of 2026-10-27: `wt switch` never changes an agent's cwd. Use `--no-cd`,
-  read the path from `wt list`, pass `cwd` / `-C <path>`.
+  read the path from `wt list`, pass `cwd` / `-C <path>`. File tools resolve
+  relative paths against that same cwd, so edit worktree files by absolute
+  path (2026-12-02: a relative edit targeted the main checkout's copy).
 - Cleanup: `wt list --full` shows `⊂` (integrated) and `⊟` (directory gone).
   `git worktree prune` drops `⊟` entries; `wt remove <branch>` removes a
   clean `⊂` worktree and its branch; a squash-merged branch it can't detect
