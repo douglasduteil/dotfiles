@@ -154,6 +154,11 @@ session id and date, so a stale entry is identifiable at a glance:
 <what happened, why it's friction>
 ```
 
+In omp, the current session id is the top row of `read session://`
+(newest first, live before the x-memory index catches up); confirm with
+`read session://<id>?turns=-1`. Never take an id from a tool's output
+stream: a bench trial's stream carries its own session id.
+
 Treating an entry means folding its insight into the real
 destination (a wiki page or `AGENTS.md`) and deleting the file — never
 leave a resolved entry behind "for the record."
