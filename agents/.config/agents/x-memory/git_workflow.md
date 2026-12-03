@@ -7,9 +7,10 @@ in the dotfiles profile, 2026-10-27), not raw `git worktree`:
 `wt switch --create <branch> --base origin/main` to create, `wt list`,
 `wt remove <branch>` after the merge, `wt merge main` (squash, rebase,
 fast-forward, clean up; skip it where PRs merge on GitHub). Full
-agent-facing reference: the official `worktrunk` Claude Code plugin
-(installed from the flake-pinned upstream repo, MIT/Apache-2.0), whose
-skills include `worktrunk` and `wt-switch-create`. Docs: https://worktrunk.dev.
+agent-facing reference: the official `worktrunk` plugin (installed from the
+flake-pinned upstream repo, MIT/Apache-2.0), whose skills include `worktrunk`
+and `wt-switch-create`. Claude Code and omp each install it separately
+(dotfiles `README.md`, `~/.agents` bullet). Docs: https://worktrunk.dev.
 
 - **Native naming** (user, 2026-10-27): let `wt` choose the path. With no
   config the template is `{{ repo_path }}/../{{ repo }}.{{ branch | sanitize }}`,

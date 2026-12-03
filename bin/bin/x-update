@@ -42,4 +42,13 @@ claude plugin list --json | jq -r '.[] | select(.scope != "synced" and (.id | en
   claude plugin update "$plugin"
 done
 
-echo "==> done -- restart any running claude/opencode sessions to pick up plugin updates"
+echo "==> omp: refreshing marketplaces and reinstalling every marketplace plugin"
+# omp no longer reads Claude Code's plugins, so it keeps its own copy. Its
+# version-based `plugin upgrade` (no id) skips worktrunk, whose manifest is
+# pinned at 0.0.0; an upgrade by id reinstalls unconditionally.
+omp plugin marketplace update
+omp plugin list --json | jq -r '.marketplace[].id' | while IFS= read -r plugin; do
+  omp plugin upgrade "$plugin"
+done
+
+echo "==> done -- restart any running claude/opencode/omp sessions to pick up plugin updates"
