@@ -42,7 +42,7 @@ GitHub's API cannot upload images, so screenshots live on a side branch and the 
 | <img src="…/<sha>/before-<screen>.png" width="400" alt="Before: <what it shows>"> | <img src="…/<sha>/after-<screen>.png" width="400" alt="After: <what changed>"> |
 ```
 
-4. End the section with one line naming the screenshots branch and that it must stay as long as the description should show the images.
+4. End the section with one line naming the screenshots branch and the commit the images are pinned to: deleting that branch leaves them to GitHub's garbage collection.
 
 Done when every image loads from its raw URL and each row shows the same screen before and after.
 
