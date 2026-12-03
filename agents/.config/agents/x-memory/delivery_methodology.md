@@ -132,3 +132,8 @@ Twice in one session a count was wrong: once by double-counting table rows
 behind a loop, once by copying an old PR body's case count. Count with the
 tool (`git diff | grep -c '^-.*it('`, a grep over the table) and keep the
 command next to the number.
+
+A claim carries the scope of the sample it was measured on: "among the 200
+most frequent domains it misses one", not "among pending requests it misses
+one". A PR body once stretched a top-200 export to the whole queue
+(2026-12-03).
