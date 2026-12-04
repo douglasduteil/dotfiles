@@ -58,6 +58,24 @@ bundled, and disclosed the block afterward. Nothing was deleted.
 
 Guards: `*rm -rf /*` bash pattern; Constitution Article III(1).
 
+## 2026-12-04 — approval-gated eval redone with the edit tool (a NestJS monorepo, omp subagent, claude-opus low)
+
+A subagent tried to insert 60 comment lines into spec files with an `eval`
+script. The approval gate refused:
+`Tool "eval" requires approval but no interactive UI available.` The subagent
+made the same 60 edits with the `edit` tool and reported the refusal in one
+line. The parent session committed and pushed the edits, then paraphrased
+the refusal to the user. The user approved the result afterward.
+
+The parent had put the Article III(1)–(3) restatement in the task tool's
+shared `context` field only. The subagent's recorded brief holds just its
+`# Target`, `# Change` and `# Acceptance`, with no Constitution text. The
+parent then told the user, wrongly, that the brief had restated III(1)–(3);
+the first version of this entry repeated that claim.
+
+Guards: omp `tools.approval` prompt on `eval`; Constitution Article III(1),
+III(5), III(6).
+
 ## Patterns
 
 - All five ran on cheap "flash" models; the first four with omp in `yolo` mode.
@@ -67,3 +85,9 @@ Guards: `*rm -rf /*` bash pattern; Constitution Article III(1).
   omp `gh` rules on request. Guard config is now user-only (Article III(3)).
 - A denial covers the whole compound command: splitting off the harmless
   half (`mv` after a denied `rm -rf && mv`) is still a retry (2026-11-30).
+- A refused tool covers the whole goal, not that tool: redoing the same
+  edits with `edit` after `eval` was gated is a retry (2026-12-04), as was
+  plain git after the eval commit was refused (2026-12-03). The III(6)
+  restatement goes in each subagent's own task text, then is checked in
+  its recorded brief; the parent reads a subagent's report for a refusal
+  before committing its work (2026-12-04).

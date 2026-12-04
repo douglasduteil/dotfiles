@@ -142,3 +142,9 @@ A claim carries the scope of the sample it was measured on: "among the 200
 most frequent domains it misses one", not "among pending requests it misses
 one". A PR body once stretched a top-200 export to the whole queue
 (2026-12-03).
+
+## Parallel delegates that run jest take one worker each (2026-12-04)
+
+Each subagent that runs jest gets a single worker and one spec per call:
+N agents at the usual cap of 2 workers multiply the load the per-call cap
+was meant to bound. Say it in each brief.

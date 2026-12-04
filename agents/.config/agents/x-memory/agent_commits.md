@@ -50,12 +50,14 @@ with `~/.ssh/github` via `git agent-commit` / `git agent-push`
 (machine-local, untracked aliases), never read the key, never change
 git config. The violation was the lie, not the key.
 **2026-12-02, user decision:** use plain `git commit` / `git push`; the
-alias was never installed here and the git config signs. Still never read the key or
-change git config.
+machine-local git config signs with a key file (2026-12-03), and the
+aliases are gone. Still never read the key or change git config.
 
 Getting the configured key's fingerprint from the key file is a credential
 read: compare `%GK` across commits instead, and ask the user about any
 commit signed with a different key (2026-11-30).
+
+`git commit-tree` ignores `commit.gpgSign`: a plumbing commit (orphan screenshots commit, hand-built tree) needs `-S`, then `%G?` before pushing; without it the commit goes out `N` (git 2.56.1, 2026-12-04).
 
 ## Replaying a stack under the signing key
 
