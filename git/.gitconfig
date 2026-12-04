@@ -50,8 +50,6 @@
   colorMoved = default
 [difftool "default-difftool"]
   cmd = code --wait --diff $LOCAL $REMOTE
-[branch]
-  autosetuprebase = always
 [apply]
   whitespace = nowarn
 #}}}
