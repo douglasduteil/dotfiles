@@ -11,11 +11,12 @@ A PR here is one signed commit whose message already is the description. The PR 
 ## 1. Branch
 
 1. Name and base the branch per `x-conventions` (`<github-user>/<kebab-slug>` off `origin/main`, no upstream on `main`). A stacked base follows `git_workflow.md` § "Stacked PRs".
-2. Get the branch to one commit: squash fix-ups into it (`git reset --soft <merge-base>`, then recommit with `x-commit`).
-3. Read `git diff origin/main...HEAD` against the commit body. A hunk the body does not explain is dead code to drop or a sentence to add.
-4. Check the signature: `git log --format='%h %G?' origin/main..HEAD` shows `G` or `U`. Anything else: amend with `git commit --amend --no-edit`.
+2. Release note: open the project memory router (`.agents/memory/index.md` or `.agents/x-memory/index.md`) and the README's release section, and look for a release-note folder at the repo root (`.changeset/`, `.release-it-changeset/`). When the repo keeps one and the change is user-facing, the commit adds the file in the shape the repo's rule gives (hyyypertool #2134 merged without one, 2026-12-04).
+3. Get the branch to one commit: squash fix-ups into it (`git reset --soft <merge-base>`, then recommit with `x-commit`).
+4. Read `git diff origin/main...HEAD` against the commit body. A hunk the body does not explain is dead code to drop or a sentence to add.
+5. Check the signature: `git log --format='%h %G?' origin/main..HEAD` shows `G` or `U`. Anything else: amend with `git commit --amend --no-edit`.
 
-Done when the branch holds one `G` commit and every hunk is explained by its body.
+Done when the branch holds one `G` commit, every hunk is explained by its body, and a user-facing change carries the repo's release note where the repo keeps one.
 
 ## 2. Body
 
@@ -28,11 +29,11 @@ Done when the title and body match the commit, every link resolves, and the befo
 
 ## 3. Before / after
 
-GitHub's API cannot upload images, so screenshots live on a side branch and the body links them by commit.
+GitHub's API cannot upload images, so the images go up as an orphan commit, the body links them by sha, and the branch is deleted right away. No verification step: trust the run (user, 2026-12-04).
 
-1. Take each shot of the same screen and state twice: on `origin/main` (before) and on the branch (after), with the browser tool, or the screenshot harness the project's `AGENTS.md` names. Name the files by state and screen: `before-<screen>.png`, `after-<screen>.png`.
-2. In its own worktree, so the PR checkout never switches (`wt switch --create <github-user>/<slug>-screenshots --base origin/main --no-cd`), commit only the images and push that branch with `git push -u origin <branch>`.
-3. Link each image as `https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<file>.png`, pinned to the screenshots commit's sha, in a two-column table:
+1. Take each shot of the same screen and state twice: on `origin/main` (before) and on the branch (after), with the browser tool, or the screenshot harness the project's `AGENTS.md` names. The omp browser's `tab.screenshot()` returns the saved file's path: copy that file to `before-<screen>.png` / `after-<screen>.png` outside the repo.
+2. Push a signed orphan commit holding only the images, without touching the working tree: `git hash-object -w` each file, `git mktree`, `sha=$(git commit-tree -S <tree> -m "📸 screenshots for #<n>")` (`commit-tree` ignores `commit.gpgSign`, so `-S` is required), then `git push origin $sha:refs/heads/<github-user>/<slug>-screenshots`.
+3. End the body with the table, linking `https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<file>.png`. The table is the whole section: no line naming the screenshots branch or its commit.
 
 ```markdown
 ## Before / after
@@ -42,14 +43,13 @@ GitHub's API cannot upload images, so screenshots live on a side branch and the 
 | <img src="…/<sha>/before-<screen>.png" width="400" alt="Before: <what it shows>"> | <img src="…/<sha>/after-<screen>.png" width="400" alt="After: <what changed>"> |
 ```
 
-4. End the section with one line naming the screenshots branch and the commit the images are pinned to: deleting that branch leaves them to GitHub's garbage collection.
+4. Delete the branch: `git push origin --delete <github-user>/<slug>-screenshots`. The sha-pinned URLs keep serving the commit; GitHub may garbage-collect it someday, an accepted cost.
 
-Done when every image loads from its raw URL and each row shows the same screen before and after.
+Done when the body holds the table and the screenshots branch is gone.
 
 ## 4. Open
 
 1. Push the branch: `git push -u origin <branch>`, or `git push --force-with-lease` after a squash.
 2. `gh pr create --base <base> --title "<subject>" --body-file <file>` (add `--draft` for step 2.4). Updating an open PR: `gh pr edit <n> --title … --body-file …`.
-3. Open the PR in a browser or `gh pr view <n>` and confirm it shows the body and the images.
 
-Done when the PR URL is in the reply, its base is right, and its body is what step 2 built.
+Done when the PR URL is in the reply.

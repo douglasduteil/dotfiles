@@ -13,7 +13,7 @@ The next agent has none of this conversation. It gets one file and must be able 
 
 Write `/tmp/handoff-<repo>-<slug>.md` (outside the repo, so it never lands in a commit) with these sections:
 
-1. **Title**: `# Handoff: <the goal, as an action>`, then the date and the repo.
+1. **Title**: `# Handoff: <the goal, as an action>`, then the date, the repo and the id of the session writing it. Take the id from the harness's own session list (omp: the top row of `read session://`, the live session; confirm with `read session://<id>?turns=-1`), never from a tool's output stream, which can carry another session's id. The next session reads the full transcript with `read session://<id>`.
 2. **Goal of the next session**: the user's own words, quoted; the argument passed to this skill when there is one. Then the first command to run and the first file to read.
 3. **State at handoff**: branches and worktrees with their paths, PRs and their state, each finished item and each remaining item by name (not "partly done"), and every open question the user has not answered yet. Each item links to where it lives.
 4. **How to work here**: what this session learned the hard way about this repo and this task: the commands that verify a change (with the flags that matter), the commands that fail and what to run instead, the user's stated constraints. Only what the repo's `AGENTS.md` and the wiki do not already say.
