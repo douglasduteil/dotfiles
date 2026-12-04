@@ -25,11 +25,11 @@
     "worktrunk": {
       "flake": false,
       "locked": {
-        "lastModified": 1796284570,
-        "narHash": "sha256-x0yUPVCt7Kg4fSXLlsK6thEaG4bBudSFIsy/VEG1ebc=",
+        "lastModified": 1796373806,
+        "narHash": "sha256-DxVyFH9XkGQmkRKqj8o+8gQgvxvngrljK22cm7Gupyo=",
         "owner": "max-sixty",
         "repo": "worktrunk",
-        "rev": "d3e00a741969170fec42ad09b0ac40cbe2205164",
+        "rev": "1355b149a01776093319e568a240346bcd819a46",
         "type": "github"
       },
       "original": {
