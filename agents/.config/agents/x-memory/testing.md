@@ -68,29 +68,14 @@ concurrency — it saturates all cores and can crash/hang the machine.
 Always cap: `--maxWorkers=2` (or `=50%`) on any jest invocation used
 for verification. Verification-only override — don't bake it into a
 project's own package.json script unless asked.
+Some machines ban unbounded jest outright (worker cap, one spec path,
+outer `timeout`): open the machine-tier router's jest page before any run.
 
-## A green e2e test may assert nothing
+## Integration and e2e assertions
 
-Prove each assertion discriminates before trusting a pass: read the
-before-state, or break the expectation once and watch it fail. Found in
-one TS-service session (2026-09-22/23), all green for months:
-
-- a wait helper that returns `false` on timeout instead of throwing,
-  awaited bare — asserted nothing;
-- a modal checked for *existence* in the DOM, not visibility — it never
-  opened (click landed before island hydration);
-- a search step that was a no-op (tool bug: typing into an unfocused
-  input) — passed because the unfiltered list still showed the row.
-
-Pick assertions only the post-action state can satisfy.
-
-## A red e2e test may be the harness
-
-Before debugging a change, run the failing scenario on `main` in the same
-setup. Red there too means the run, not the change: compare the setup with
-the CI job that runs it (cwd, build step, one file per process). On
-2026-12-02 every filter scenario failed on a branch and on `main` alike:
-the tests ran from a subfolder, and every asset returned 404.
+Moved to [integration_tests.md](integration_tests.md): a green test that
+asserts nothing, a red test caused by the harness, fakes set by the test,
+whole-value assertions.
 
 ## Reproduce CI-only flakes by pinning CPUs
 
