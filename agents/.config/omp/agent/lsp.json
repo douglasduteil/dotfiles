@@ -10,6 +10,11 @@
     "nixd": {
       "rootMarkers": [".git", "flake.nix"]
     },
+    "rust-analyzer": {
+      "command": "nix",
+      "args": ["develop", "--command", "rust-analyzer"],
+      "warmupTimeoutMs": 15000
+    },
     "yamlls": {
       "rootMarkers": [".git"],
       "warmupTimeoutMs": 4000

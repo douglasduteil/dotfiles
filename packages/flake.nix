@@ -68,6 +68,7 @@
           paseo
           podman-compose
           ripgrep
+          rust-analyzer
           scalingo
           sops
           (pkgs.writeShellScriptBin "ssh-askpass" ''exec env QT_QPA_PLATFORM=xcb ${pkgs.lxqt.lxqt-openssh-askpass}/bin/lxqt-openssh-askpass "$@"'')
