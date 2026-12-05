@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Reclaims disk from everything that rebuilds itself or is already merged:
+# idle /tmp entries, build output (node_modules, .next, Rust target) under
+# the project roots, worktrees and branches merged into their default branch,
+# package manager and Cypress caches, podman images no container uses, and
+# nix generations plus the store paths they pinned.
+# Lists everything and asks once before deleting; -y skips the question.
+set -euo pipefail
+
+usage() {
+  echo "usage: x-clean [-y] [-d DAYS] [ROOT...]"
+  echo "  -y       delete without asking"
+  echo "  -d DAYS  keep build output, Cypress versions and nix generations newer than DAYS (default 30)"
+  echo "  ROOT     where to look for build output and worktrees (default ~/zzz)"
+}
+
+days=30
+yes=0
+while getopts d:hy opt; do
+  case $opt in
+    d)
+      [[ $OPTARG =~ ^[0-9]+$ ]] || { usage >&2; exit 2; }
+      days=$OPTARG
+      ;;
+    h) usage; exit 0 ;;
+    y) yes=1 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+(($#)) || set -- "$HOME/zzz"
+for root; do
+  [ -d "$root" ] || { echo "x-clean: $root is not a directory" >&2; exit 2; }
+done
+cache=${XDG_CACHE_HOME:-$HOME/.cache}
+
+paths=()
+# A git checkout, a socket or anything touched within a day may still be in use.
+while IFS= read -rd '' entry; do
+  if [ -z "$(find "$entry" \( -name .git -o -type s -o -mmin -1440 \) -print -quit 2>/dev/null)" ]; then
+    paths+=("$entry")
+  fi
+done < <(find /tmp "${TMPDIR:-/tmp}" -mindepth 1 -maxdepth 1 -user "$UID" -print0 | sort -zu)
+# A dir named target is Rust output only beside a Cargo.toml.
+mapfile -d '' -O "${#paths[@]}" paths < <(
+  find -H "$@" -type d \( -name .next -o -name node_modules -o \( -name target -exec test -f {}/../Cargo.toml \; \) \) \
+    -prune -mtime +"$days" -print0
+)
+if [ -d "$cache/Cypress" ]; then
+  mapfile -d '' -O "${#paths[@]}" paths < <(
+    find "$cache/Cypress" -mindepth 1 -maxdepth 1 -name '[0-9]*' -mtime +"$days" -print0
+  )
+fi
+for dir in \
+  "$cache/bun" \
+  "$cache/nix" \
+  "$cache/yarn" \
+  "$HOME/.cargo/git" \
+  "$HOME/.cargo/registry" \
+  "$HOME/.npm/_cacache" \
+  "$HOME/.npm/_logs" \
+  "$HOME/.npm/_npx" \
+  "${XDG_CACHE_HOME:-$HOME}/.bun/install/cache" \
+  "${HF_HOME:-$cache/huggingface}/hub" \
+  "${HF_HOME:-$cache/huggingface}/xet"; do
+  if [ -e "$dir" ]; then paths+=("$dir"); fi
+done
+mapfile -d '' repos < <(
+  find -H "$@" \( -name node_modules -o -name target \) -prune -o \
+    -name .git -type d -prune -exec test -d {}/worktrees \; -printf '%h\0'
+)
+
+((${#paths[@]})) && printf '%s\n' "${paths[@]}"
+((${#repos[@]})) && printf 'wt step prune in %s\n' "${repos[@]}"
+podman=$(command -v podman || true)
+[ -n "$podman" ] && echo "podman image prune --all"
+echo "==> ${#paths[@]} paths, the merged worktrees and branches of ${#repos[@]} repos (wt names each one as it goes), ${podman:+podman images no container uses, }and nix generations older than ${days}d"
+if ((!yes)); then
+  read -rp "Delete them? [y/N] " answer || true
+  [[ ${answer-} == [yY] ]] || exit 0
+fi
+
+before=$(df --output=avail -B1 "$HOME" | tail -1)
+for repo in "${repos[@]}"; do
+  echo "==> wt: pruning $repo"
+  wt -C "$repo" step prune --foreground || echo "x-clean: wt step prune failed in $repo" >&2
+done
+echo "==> removing ${#paths[@]} paths"
+rm -rf -- "${paths[@]}" || echo "x-clean: some paths could not be removed, see above" >&2
+if [ -n "$podman" ]; then
+  echo "==> podman: removing images no container uses"
+  podman image prune --all --force >/dev/null || echo "x-clean: podman image prune failed" >&2
+fi
+echo "==> nix: removing generations older than ${days}d, then collecting garbage"
+nix-collect-garbage --delete-older-than "${days}d"
+after=$(df --output=avail -B1 "$HOME" | tail -1)
+echo "==> freed $(numfmt --to=iec $((after - before)))"
