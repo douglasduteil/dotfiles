@@ -64,6 +64,17 @@
     dockerCompat = true;
   };
 
+  # Nothing collects nix garbage on its own: unreferenced store paths pile
+  # up (348 GiB on one machine), and on WSL the ext4.vhdx holding them never
+  # shrinks by itself. Weekly GC drops generations older than 30 days, and
+  # every build hard-links identical files.
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+  nix.settings.auto-optimise-store = true;
+
   # udev rules so the FIDO2 HID interface (SSH signing/auth, separate from
   # the CCID/smartcard interface pcscd handles above) is usable without
   # root. libfido2's own rules only TAG+="security-device" -- they don't
