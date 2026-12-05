@@ -40,6 +40,9 @@ of them is listed below.
 - [HDMI capture from WSL2](hdmi_capture_wsl.md) — before viewing another computer's screen through a USB HDMI capture card on a WSL2 machine.
 - [Postgres data migrations](postgres_migrations.md) — before writing a data-changing migration (node-pg-migrate transaction model, planner traps on unnest/CTE, PGlite smoke testing).
 - [Postgres planner traps](postgres_planner.md) — before filtering on `expr = ANY(constant list)`, adding a predicate to a hot list query, or handing the user a query to run on production.
+- [ffmpeg expression gotchas](ffmpeg.md) — before writing an `aeval`/`aevalsrc`/`geq` expression whose size grows with the input (one term per event), or when an ffmpeg graph plays slower than real time.
+- [yt-dlp gotchas](yt_dlp.md) — before using `--print-to-file`, `--print` with a download, or reading artist/track metadata from a video.
+- [Audio analysis gotchas](audio_analysis.md) — before trusting a BPM from a beat tracker, or building effects on its beat grid.
 
 ## Cross-references
 
