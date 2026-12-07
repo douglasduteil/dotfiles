@@ -39,3 +39,22 @@ Assert the whole response value (status, headers that matter, body or
 page text). Take random fields (nonce, state, uuid) out first and match
 each against a shared, named pattern. A value compared with itself (read
 from the same response it is asserted on) is a tautology.
+
+## Port a scenario suite with a one-shot codemod (2026-12-06)
+
+Map each scenario step to a piece (request input, action, expected
+value), generate the spec from the feature file, and merge each run of
+consecutive assertion steps into one whole-value assert. The reviewer
+checks the mapping once, then each spec by rerunning the codemod: the
+only diff to read is what a human added. An assertion step that checks
+less than the whole value becomes a projection, so the generated test
+passes; widening it is the human's diff. Group by mapping entry, not by
+keyword: suites assert in setup-keyword lines too.
+
+## The test bench owns outbound HTTP (2026-12-06)
+
+Like the database, the network belongs to the bench: route the global
+`fetch` for the bench's lifetime, let each test declare the answers it
+needs, and throw on any request with no route. A live call the app makes
+(DNS-over-HTTPS, a partner API) otherwise surfaces only as a failure
+offline or behind TLS interception.

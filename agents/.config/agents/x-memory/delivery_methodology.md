@@ -67,6 +67,11 @@ against them before committing.
   final report listing every command that wrote a file. Treat an omitted or
   forbidden write command as a failed edit batch needing review, not as a
   solved task.
+- Subagents cannot run `eval` here: it needs an approval they have no UI
+  to give. Name the route for any data analysis in the brief (node or jq
+  through bash, with its scratch folder), the way plain git is chosen
+  before committing (`agent_commits.md`). A route picked after a refusal
+  is a retry (`incidents.md`) (2026-12-07).
 
 ## Keep the main session macro: at most 2 cheaper delegates
 
