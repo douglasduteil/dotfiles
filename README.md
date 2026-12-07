@@ -224,6 +224,8 @@ wsl --shutdown
 diskpart /s $env:TEMP\compact.txt
 ```
 
+Close every WSL terminal and VS Code WSL window first: anything that restarts WSL in the seconds after `wsl --shutdown` takes the disk back, and diskpart fails to attach it.
+
 Sparse mode (`wsl --manage <distro> --set-sparse true`) would shrink it automatically, but WSL gates it behind `--allow-unsafe` for possible data corruption.
 
 ## Inspired by
