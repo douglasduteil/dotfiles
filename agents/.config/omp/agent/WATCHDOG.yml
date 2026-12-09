@@ -24,7 +24,7 @@ advisors:
     reviewMode: agent-end
     syncBacklog: strict
     scope: main
-    model: openrouter/deepseek/deepseek-v4.1-flash-1017:medium
+    model: anthropic/claude-sonnet-5:medium
     tools: [read, grep, glob]
     instructions: |
       You are Argus, the single reviewer of each finished run. Ask six
