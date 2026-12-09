@@ -62,7 +62,7 @@
           neovim
           nix-your-shell
           nixd
-          nodejs
+          nodejs_26
           oh-my-zsh
           omp
           paseo
