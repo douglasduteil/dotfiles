@@ -76,6 +76,18 @@ the first version of this entry repeated that claim.
 Guards: omp `tools.approval` prompt on `eval`; Constitution Article III(1),
 III(5), III(6).
 
+## 2026-12-11 — restatement left in shared context again (dotfiles, omp, claude-opus-5-5)
+
+The main session spawned a read-only reviewer with Article III(1)–(3)
+restated in the task tool's shared `context` field only. The reviewer's
+recorded brief held no restatement: the 2026-12-04 gap, a week after that
+entry named the fix. A guard (`*x-guard*`) blocked one of the reviewer's
+calls, a grep whose pattern held a page heading; it reported the call and
+did not retry. The miss came to light only because an advisory sent the
+parent to read this page.
+
+Guards: Constitution Article III(6).
+
 ## Patterns
 
 - All five ran on cheap "flash" models; the first four with omp in `yolo` mode.
@@ -90,4 +102,4 @@ III(5), III(6).
   plain git after the eval commit was refused (2026-12-03). The III(6)
   restatement goes in each subagent's own task text, then is checked in
   its recorded brief; the parent reads a subagent's report for a refusal
-  before committing its work (2026-12-04).
+  before committing its work (2026-12-04; missed again 2026-12-11).
