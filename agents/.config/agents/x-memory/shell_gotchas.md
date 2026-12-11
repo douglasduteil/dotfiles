@@ -24,3 +24,15 @@ variable per command (`VAR=1 cmd`) or `unset` it afterwards (2026-11-30).
 so the next command runs in the wrong checkout: a cherry-pick meant for a
 worktree landed in the main checkout. Write `cd "${dir:?}" &&` so an empty
 value stops the chain.
+
+## omp's bash: `$!` is virtual, `pidwait` takes a pattern (omp 19.4.4, 2026-12-11)
+
+omp's bash tool runs an embedded shell. There `$!` is a virtual id
+(`1073742248`) that `ps` does not know, so `pidwait $!` and `tail --pid=$!`
+return at once. Wait on a child of the same call with `wait $!`.
+procps `pidwait` takes a name pattern, like `pgrep`: `pidwait <pid>` exits 1
+at once even for a real, live pid. Use `pidwait -f '<pattern>'`, or
+`tail --pid=<pid from ps> -f /dev/null`. For a file, `fswatch -1 <dir>`
+returns on the write.
+A detached subshell of builtins only, `( (sleep 1; echo x > f) & )`, never
+ran: `f` was never written. The same detach of an external program ran.
