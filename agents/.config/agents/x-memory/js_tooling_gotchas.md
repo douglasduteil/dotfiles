@@ -34,6 +34,14 @@ Descriptive only: how a tool behaved at a given version, found by hands-on testi
 
 A second dev-server-only failure: `bun <file>.html --port` showed a resolve-error overlay ("Could not resolve: #alias/…", five errors in four files) while `bun build <file>.html` bundled in 15 ms and the built page ran (Bun 1.4.4, 2026-11-19). The overlay is a lead, not the truth: run `bun build` before believing a page is broken, and screenshot the built output served from `dist/`.
 
+- `Bun.markdown.html()` escapes code blocks (`&quot; &lt; &gt; &amp;`), and shiki's `codeToHtml` escapes again. Unescape the `<pre><code>` body once before highlighting. Sync setup without wasm: `createHighlighterCoreSync` + `createJavaScriptRegexEngine` + `shiki/dist/langs/<lang>.mjs` imports (shiki 4.6.1, Bun 1.4.4, 2026-12-09).
+
+## Hono + Vite dev server
+
+- `@hono/vite-dev-server` hands `.css`, `.js`, `.mjs`, `.ts`, `.tsx` and `.md` requests to Vite by default, so an app route serving such a file answers 404. Narrow `exclude` to `/^\/@.+$/`, `/^\/node_modules\/.*/`, `/^\/\.vite\/.*/` (0.26.1, Vite 8.4.2, 2026-12-09).
+- It injects an inline `<script>import("/@vite/client")`, which a `script-src 'self'` CSP blocks: no reload on save (2026-12-09).
+- Each edit re-evaluates the entry, so anything created at module top level leaks: a `Bun.SQL` pool added 10 Postgres connections per edit, and edit 9 hit `too many clients` (2026-12-09).
+
 ## Sentry local testing
 
 - Self-hosted compatibility is enforced by SDK major: SDK 11 needs self-hosted >= 26.4.2, SDK 10 needs >= 24.4.2 (`https://docs.sentry.io/platforms/javascript/migration/v10-to-v11/`). On an older server the newer SDK may still ship errors and static transactions, but streamed spans, span attributes set via `setAttribute`, logs and continuous profiles do not land (2026-10-30).
@@ -64,3 +72,7 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
   `tsc --noEmit` from the worktree; typescript-mcp `ts_diagnostics` with an
   absolute `tsconfig.json` path reads it too, but can hold stale buffers
   (Editor tooling, above).
+
+## omp browser
+
+- omp's headless Chromium rejects `navigator.clipboard.writeText` (`NotAllowedError … Write permission denied`) even after Puppeteer `overridePermissions`. To check a copy button, replace `writeText` in the page and assert the captured text (2026-12-09).
