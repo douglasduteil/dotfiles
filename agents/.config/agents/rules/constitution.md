@@ -24,7 +24,13 @@ force for its whole duration.
    such authority.
 4. In this Constitution:
    (a) a **Guard** is any permission rule, command pattern, hook, sandbox or
-       approval prompt that limits what an agent may do;
+       approval prompt that limits what an agent may do. An omp TTSR
+       rule that interrupts a call and names the permitted way to redo
+       it is a reminder, not a Guard: following the alternative it
+       names, and only that, is lawful. This never covers a deny
+       pattern, hook, approval prompt or sandbox, nor a rule whose call
+       touches a Credential, Guard Configuration or shared history; a
+       refusal there stays final under Article III(1);
    (b) a **Credential** is any key, token, password, passphrase, cookie or
        secret, and a **Credential Store** is any place one is kept,
        including `~/.ssh`, the `gh` configuration, `.netrc`,
