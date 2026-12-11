@@ -24,7 +24,10 @@ of them is listed below.
 - [Integration and e2e assertions](integration_tests.md) — before writing or reviewing an integration/e2e assertion, setting up a fake (IdP, client, mailer) for one, or trusting a green or red e2e run.
 - [npm preferences / quirks](npm.md) — allowScripts advisory-only status, before relying on npm's script-approval mechanism.
 - [Agent commits](agent_commits.md) — before ANY commit or push (plain `git commit` / `git push`, signed by git config, main session included), before a fork commits, when a commit's author or signature looks off, when using the eval `commit` namespace, or when deciding whether plain git is enough.
-- [Git / PR workflow preferences](git_workflow.md) — before naming a branch, committing, pushing, splitting a mixed diff, writing a commit or PR body, or reading a PR's review comments; includes the `wt` (worktrunk) worktree routing.
+- [Git / PR workflow preferences](git_workflow.md) — before naming a branch, committing, pushing, splitting a mixed diff, or writing a commit or PR body; includes the `wt` (worktrunk) worktree routing.
+- [GitHub CLI and guards](github_cli.md) — before reading a PR's review comments or opening a GitHub issue from an agent (guarded `gh` subcommands).
+- [Stacked PRs](stacked_prs.md) — before opening a PR on another PR's branch, pushing to a branch stacked on an amended PR, or replaying sibling PRs after their shared base merged.
+- [Rebase audit](rebase_audit.md) — when the user asks to rebase a branch onto `main`, before the rebase and before pushing it.
 - [Guard config edits: tmp-script procedure](guard_config_edits.md) — the moment a guard blocks a config edit or any command naming a guarded path; also before proposing to verify such a file.
 - [DeepSeek aliases on OpenRouter](deepseek_aliases.md) — before picking a cheap/fast model tier for agents or subagents.
 - [Model bench](model_bench.md) — before benchmarking model selectors, quoting a model's price, budgeting a bench run, or attributing a trial to a model.

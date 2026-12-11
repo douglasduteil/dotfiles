@@ -134,19 +134,9 @@ the reasoning trail without hunting for it.
 Subagent commit claims, signing rules and how to verify what actually happened:
 [agent commits](agent_commits.md).
 
-## Stacked PRs: open against main once the base is merged
+## Stacked PRs
 
-A PR opened with another PR's branch as base gets merged into that branch,
-not `main` (a game-repo PR landed in its stack's base branch, 2026-10-02; one before).
-Prefer opening against `main` and waiting for the base to merge; when a stack
-is unavoidable, say "merge bottom-up, then retarget" in the PR body, and check
-`gh pr view <base> --json state` before every push to a stacked branch.
-
-A branch stacked on a PR that was later amended keeps the old copy of that
-PR's commit; rebasing on `main` does not refresh it (2026-11-30). Detect with
-`git range-diff main <pr-head> <branch>~N`; fix by replaying the last N
-commits onto `<pr-head>` by hand, as [agent commits](agent_commits.md#replaying-a-stack-under-the-signing-alias)
-describes: `git rebase` re-signs with the default key, not the alias's.
+Open against `main` once the base merges: [stacked PRs](stacked_prs.md).
 
 ## Style shifts: fix in the repo's style, shift in its own PR
 
@@ -194,6 +184,4 @@ dependencies differ: install in the worktree (`bun install --frozen-lockfile`
 
 ## Reading a PR's reviews
 
-Read reviews and inline review comments with `read pr://<N>`: omp 19.2.1
-renders both by default. `gh api` is denied by a guard; on 2026-12-01 a draft
-went out without the reviewer's comments because the agent tried it there.
+Moved to [GitHub CLI and guards](github_cli.md).
