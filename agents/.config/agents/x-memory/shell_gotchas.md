@@ -17,3 +17,10 @@ or start the next call with `set +e`.
 Exported variables persist too: `export TS_NODE_TRANSPILE_ONLY=1` from one
 call made a later `jest` run fail to parse `jest.config.ts` (TS5110). Set the
 variable per command (`VAR=1 cmd`) or `unset` it afterwards (2026-11-30).
+
+## `cd` into an empty variable stays put (bash 5, 2026-12-09)
+
+`cd "$dir"` with an empty `$dir` succeeds and leaves the shell where it was,
+so the next command runs in the wrong checkout: a cherry-pick meant for a
+worktree landed in the main checkout. Write `cd "${dir:?}" &&` so an empty
+value stops the chain.

@@ -72,6 +72,14 @@ against them before committing.
   through bash, with its scratch folder), the way plain git is chosen
   before committing (`agent_commits.md`). A route picked after a refusal
   is a retry (`incidents.md`) (2026-12-07).
+- End every brief with "send the full report before finishing; never end
+  on a progress note": a delegate went idle mid-task with an empty output,
+  and once the line was in every brief it did not recur (2026-12-09).
+- A brief that restates a proof rule does not make a delegate follow it:
+  one proved a 36-case test retirement with crashes and halted flows
+  despite the rule in its brief, and an outside pass restored 15. Give
+  every delegate batch that deletes tests an outside check before
+  committing (2026-12-09).
 
 ## Keep the main session macro: at most 2 cheaper delegates
 

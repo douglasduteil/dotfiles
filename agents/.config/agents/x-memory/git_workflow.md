@@ -79,6 +79,13 @@ the what. GitHub renders commit and PR bodies as Markdown, so the bold
 labels survive the render; plain-text labels lose the bold in the
 commit/PR view.
 
+Missed 2026-12-09: a one-file rename was committed with a body written
+freehand (plain `Problem:` labels, an off-table emoji, a guessed effect)
+because the project page already gave a commit command. A repo page
+naming a command never replaces the x-commit shape; the user had to
+invoke `/x-commit` to get it amended. State an effect in the body only
+when the code or tool docs show it.
+
 **Every agent commit is signed.** Since 2026-12-02 (user decision, after
 the `git agent-commit` alias was found missing): plain `git commit` and
 `git push`; the git config signs commits. Check `%G?` is `G` or `U`

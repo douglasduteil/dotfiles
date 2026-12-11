@@ -58,3 +58,11 @@ Like the database, the network belongs to the bench: route the global
 needs, and throw on any request with no route. A live call the app makes
 (DNS-over-HTTPS, a partner API) otherwise surfaces only as a failure
 offline or behind TLS interception.
+
+## A drift guard is not a contract pin (2026-12-09)
+
+A test comparing a served value with another production function's
+output fails only when the two diverge: one change to both stays green
+and shows up in no test diff. Pin a public contract (a discovery
+document, an API schema) with a literal in the test, and keep the drift
+guard for what it guards.
