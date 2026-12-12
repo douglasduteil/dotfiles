@@ -1,8 +1,8 @@
-# Template for /etc/nixos/configuration.nix on a NixOS-WSL machine using
-# this dotfiles repo. Not stowed -- most of the block below is genuinely
-# per-machine (USB busids, stateVersion, the username), so this is a
-# copy-paste starting point, not a symlink target. Copy it to
-# /etc/nixos/configuration.nix, fill in the <placeholders>, then
+# Source of truth for /etc/nixos/configuration.nix on a NixOS-WSL machine
+# using this dotfiles repo. Not stowed -- the <placeholders> below are
+# per-machine (USB busids, stateVersion, the username). Edit this file,
+# then run nixos/sync.sh: it fills the placeholders from the live
+# /etc/nixos/configuration.nix, shows the diff, installs it and runs
 # `sudo nixos-rebuild switch`.
 #
 # See README.md's "Install" section for how this maps to the rest of the

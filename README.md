@@ -21,7 +21,7 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
   - `~/.config/omp/agent/` — omp's `config.yml`, `RULES.md`, `lsp.json`, `hooks/pre/` (`x-guard`, session-start breadcrumb) and `extensions/` (`albert.ts`: the Albert API provider; its key is stored by `omp login albert`, never tracked). The rest of `~/.config/omp` (auth, sessions, caches, databases) stays real and untracked; `~/.omp` is a plain symlink to `~/.config/omp`, since omp defaults there
 - `bin` (stow package) — `~/bin/x-update`, gathering every per-machine update step (nix package set bump + apply, Claude Code and omp marketplace + plugin updates) into one command, and `~/bin/x-clean`, reclaiming disk from caches and build output; `zsh/.zshenv` puts `$XDG_BIN_DIR` (`~/bin`) on `PATH` so they resolve by name. See "Updating" and "Cleaning up" below
 - `packages` (flake, not stowed) — a locked `flake.lock` pinning the exact nixpkgs revision for everything above plus the rest of the CLI toolset; see `packages/flake.nix` for the current list rather than duplicating it here
-- `nixos/configuration.nix` (template, not stowed) — a copy-paste starting point for `/etc/nixos/configuration.nix`: kitty terminal plus its JetBrains Mono Nerd Font, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because most of it is genuinely per-machine (USB busids, `stateVersion`, the username); see Install
+- `nixos/configuration.nix` (source of truth, not stowed) — what `/etc/nixos/configuration.nix` should contain: kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username); `nixos/sync.sh` fills them and installs it, see Install
 
 ## Install
 
@@ -72,14 +72,14 @@ nix --extra-experimental-features "nix-command flakes" profile install ~/.dotfil
 
 `nix-shell -p stow` (rather than `nix profile install nixpkgs#stow`) sidesteps a chicken-and-egg problem: a flake install needs `nix-command`/`flakes` already enabled, which is exactly what the stowed `nix.conf` provides.
 
-A few more things need to be declared separately in `/etc/nixos/configuration.nix` -- system-level, not stowed, and (for the YubiKey block) a hard prerequisite for the SSH commit signing section below to work at all. `nixos/configuration.nix` in this repo is a copy-paste template covering all of it (kitty terminal plus its JetBrains Mono Nerd Font, zsh shell, YubiKey USB/IP passthrough, pcscd, and the FIDO2/plugdev udev fix) -- it's not stowed because most of it is genuinely per-machine (USB busids, `stateVersion`, the username), so copy it over and fill in the `<placeholders>`:
+A few more things need to be declared separately in `/etc/nixos/configuration.nix` -- system-level, not stowed, and (for the YubiKey block) a hard prerequisite for the SSH commit signing section below to work at all. `nixos/configuration.nix` in this repo is the source of truth for it (kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, pcscd, and the FIDO2/plugdev udev fix). It's not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username). `nixos/sync.sh` reads those values from the live `/etc/nixos/configuration.nix`, renders the template, shows the diff, and on `y` backs up the live file, installs the new one and runs `sudo nixos-rebuild switch`:
 
 ```sh
-sudo cp /etc/nixos/configuration.nix /etc/nixos/configuration.nix.bak-$(date +%Y%m%d-%H%M%S)   # keep as a safety net, don't delete
-sudo cp ~/.dotfiles/nixos/configuration.nix /etc/nixos/configuration.nix
-sudo $EDITOR /etc/nixos/configuration.nix   # fill in <you>, <busid> (from `usbipd.exe list` on Windows), <nixos-release>
-sudo nixos-rebuild switch
+~/.dotfiles/nixos/sync.sh           # diff, confirm, back up, install, rebuild
+~/.dotfiles/nixos/sync.sh --check   # diff only; exits 1 when the live file drifted
 ```
+
+Any system-level change goes the same way: edit `nixos/configuration.nix`, commit it, run `nixos/sync.sh`. Never hand-edit `/etc/nixos/configuration.nix`, or the next sync shows that edit as drift and reverts it. On a first install, the stock file has no busid list, so pass it in (busids from `usbipd.exe list` on Windows): `NIXOS_BUSIDS='[ "8-3" "3-1" ]' ~/.dotfiles/nixos/sync.sh`.
 
 If a YubiKey was already plugged in *before* this rebuild, the already-created `/dev/hidraw*` nodes won't pick up the new rule on their own -- either replug the key or re-trigger udev:
 
