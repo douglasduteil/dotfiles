@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Shows the USB HDMI capture card in a Windows ffplay window (WSL machines only).
+# Arguments pass through to /etc/hdmi-view.ps1: -Device NAME, -Size WxH, -Fps N.
+set -euo pipefail
+ps1=/etc/hdmi-view.ps1
+[ -f "$ps1" ] || { echo "x-hdmi: $ps1 missing; WSL machines get it from nixos/wsl/sync.sh" >&2; exit 1; }
+cd /mnt/c
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$ps1")" "$@"

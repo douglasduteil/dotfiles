@@ -19,7 +19,7 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
   - `~/.agents -> ~/.config/agents` (see Install) — a neutral, whole-dir symlink mirroring the `~/.claude` one above. omp reads its user-level skills and `AGENTS.md` only from here: since 19.x it ignores `~/.claude` and `CLAUDE_CONFIG_DIR`, and keeps Claude Code-format plugins (worktrunk) in its own registry (`omp plugin marketplace add`, refreshed by `x-update`). Not needed by opencode itself (already covered by `~/.claude/skills` and the explicit `skills.paths` above); Claude Code doesn't read it at all
   - `~/.config/agents/AGENTS.md` — the canonical, tracked bootstrap file for both tools, same sharing pattern as skills above: `~/.config/opencode/AGENTS.md` and `~/.config/claude/CLAUDE.md` are both tracked symlinks to it (`-> ../agents/AGENTS.md`), not copies, so there's one real file to edit. Force-added (`git add -f`) since the global `AGENTS.md`/`CLAUDE.md` gitignore rules would otherwise exclude it — those rules stay in place for every other repo's generated copies
   - `~/.config/omp/agent/` — omp's `config.yml`, `RULES.md`, `lsp.json`, `hooks/pre/` (`x-guard`, session-start breadcrumb) and `extensions/` (`albert.ts`: the Albert API provider; its key is stored by `omp login albert`, never tracked). The rest of `~/.config/omp` (auth, sessions, caches, databases) stays real and untracked; `~/.omp` is a plain symlink to `~/.config/omp`, since omp defaults there
-- `bin` (stow package) — `~/bin/x-update`, gathering every per-machine update step (nix package set bump + apply, Claude Code and omp marketplace + plugin updates) into one command, and `~/bin/x-clean`, reclaiming disk from caches and build output; `zsh/.zshenv` puts `$XDG_BIN_DIR` (`~/bin`) on `PATH` so they resolve by name. See "Updating" and "Cleaning up" below
+- `bin` (stow package) — `~/bin/x-update`, gathering every per-machine update step (nix package set bump + apply, Claude Code and omp marketplace + plugin updates) into one command, `~/bin/x-clean`, reclaiming disk from caches and build output, and `~/bin/x-hdmi`, showing a USB HDMI capture card in a Windows window (see "HDMI capture"); `zsh/.zshenv` puts `$XDG_BIN_DIR` (`~/bin`) on `PATH` so they resolve by name. See "Updating" and "Cleaning up" below
 - `packages` (flake, not stowed) — a locked `flake.lock` pinning the exact nixpkgs revision for everything above plus the rest of the CLI toolset; see `packages/flake.nix` for the current list rather than duplicating it here
 - `nixos/wsl/configuration.nix` (source of truth, not stowed) — what `/etc/nixos/configuration.nix` should contain: kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username); `nixos/wsl/sync.sh` fills them and installs it, see Install
 
@@ -225,6 +225,21 @@ Start-Process powershell -Verb RunAs -ArgumentList '-ExecutionPolicy Bypass -Fil
 It finds the vhdx through the `Lxss` registry key, retries `wsl --shutdown` until the disk is free (30 s max), compacts it with diskpart and prints the size before and after. Close every WSL terminal and VS Code WSL window first: anything that restarts WSL keeps the disk busy.
 
 Sparse mode (`wsl --manage <distro> --set-sparse true`) would shrink it automatically, but WSL gates it behind `--allow-unsafe` for possible data corruption.
+
+## HDMI capture
+
+WSL2's kernel has no `uvcvideo` driver, so a USB HDMI capture card never shows up as `/dev/video*`. `nixos/wsl/configuration.nix` installs `nixos/wsl/etc/hdmi-view.ps1` at `/etc/hdmi-view.ps1`; it plays the card in a Windows `ffplay` window (MJPEG, 1080p30). It needs ffmpeg on Windows: `winget install --id Gyan.FFmpeg -e`.
+
+```sh
+x-hdmi                                  # from WSL
+x-hdmi -Size 1280x720 -Device 'USB Video'
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File \\wsl.localhost\NixOS\etc\hdmi-view.ps1   # from Windows
+```
+
+Colour bars mean the card works but no HDMI signal arrives: wake the source computer.
 
 ## Inspired by
 

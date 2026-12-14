@@ -82,6 +82,10 @@
     source = /home/<you>/.dotfiles/nixos/wsl/etc/compact-wsl.ps1;
     mode = "0444";
   };
+  environment.etc."hdmi-view.ps1" = {
+    source = /home/<you>/.dotfiles/nixos/wsl/etc/hdmi-view.ps1;
+    mode = "0444";
+  };
 
   # udev rules so the FIDO2 HID interface (SSH signing/auth, separate from
   # the CCID/smartcard interface pcscd handles above) is usable without
