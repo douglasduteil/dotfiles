@@ -5,6 +5,9 @@ Descriptive only: how a tool behaved at a given version, found by hands-on testi
 ## TypeScript 7
 
 - `prettier-plugin-organize-imports` 4.3.0 is a silent no-op on `typescript` 7.0.2: TS 7.0 ships no compiler API (`require("typescript").createLanguageService` is `undefined`), Prettier exits 0 and leaves imports unsorted and unused ones in place. Affects every TS 7 repo listing the plugin (every repo here, plus their mocks). Check: pipe a file with an unused import through `prettier --stdin-filepath src/x.ts` (2026-10-19). Fix options: `"typescript": "npm:@typescript/typescript6@6.0.2"` (plugin works, `tsc` runs TS 6; untested: `oxlint-tsgolint` should keep TS 7 type-aware lint), or `prettier-plugin-sort-imports`, or drop the plugin. `@typescript/native` is a 404 on npm (2026-10-22).
+- TS 7 has no in-process compiler API, but ships an IPC checker API: `typescript/unstable/sync|async` in 7.0.2, `typescript/sync|async` in 7.1 (unversioned protocol; sync client crashes in Bun, async works). `@typescript/native` is an alias name in Microsoft's example, not a published package (2026-12-11).
+- TS 7.1 async checker API: an imported name resolves to an alias symbol with no declaration (follow `getAliasedSymbol`); a shorthand property `{ add }` resolves to the property (use `getShorthandAssignmentValueSymbol`); `getConstantValue` returns `undefined` on an enum access and works only on the member's declaration (2026-12-11).
+- `tsrs` 7.1.0-rc.3 (oxc's Rust port of tsc) serves the TS 7.1 checker API under the same subpaths, with byte-identical results on the files tried. Its npm gnu binary does not run on NixOS; the `@tsrs/linux-x64-musl` tarball does (pin it in the flake, point `TSRS_BINARY` at it). A string `target` option panics the 7.1 RC Go server instead of erroring (2026-12-11).
 
 ## Bun runtime
 
@@ -36,6 +39,8 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 
 - `Bun.markdown.html()` escapes code blocks (`&quot; &lt; &gt; &amp;`), and shiki's `codeToHtml` escapes again. Unescape the `<pre><code>` body once before highlighting. Sync setup without wasm: `createHighlighterCoreSync` + `createJavaScriptRegexEngine` + `shiki/dist/langs/<lang>.mjs` imports (shiki 4.6.1, Bun 1.4.4, 2026-12-09).
 
+- `String.raw` turns a non-ASCII character into `\u{…}` text: ``String.raw`(fix|🐛)` `` yields `(fix|\u{1f41b})`. Passed into a shell command such as `git log --grep`, the pattern no longer matches the emoji and git rejects the `\u{…}`. Use a plain string literal with `"\u{1F41B}"` (Bun 1.4.4, 2026-12-11).
+
 ## Hono + Vite dev server
 
 - `@hono/vite-dev-server` hands `.css`, `.js`, `.mjs`, `.ts`, `.tsx` and `.md` requests to Vite by default, so an app route serving such a file answers 404. Narrow `exclude` to `/^\/@.+$/`, `/^\/node_modules\/.*/`, `/^\/\.vite\/.*/` (0.26.1, Vite 8.4.2, 2026-12-09).
@@ -51,6 +56,10 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 
 (SDK version not recorded.)
 
+## Node
+
+- A `package.json#imports` target outside the package (`"#q/*": "../other/*.ts"`) throws `ERR_INVALID_PACKAGE_TARGET` at import time, so an alias cannot cross a package boundary. Keep the one relative import in a single module and re-export from it (Node 26.14.0, 2026-12-12).
+
 ## supertest / superagent
 
 - **`request.agent()` never sends a `Secure` cookie to an `http:` URL** (superagent 10.3.0, supertest 7.2.2; 2026-11-30). The jar matches on the request's protocol, not its host, and `trustLocalhost()` only relaxes TLS. If the app's session cookie is `Secure`, every request looks like a new session under supertest. Either set `secure: false` in the test config or set the `Cookie` header by hand.
@@ -58,6 +67,11 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
 ## jest / ts-jest
 
 - A default import of an ESM module that has only named exports (`export { default as X } from …`) works under `node --test -r ts-node/register` but is `undefined` under ts-jest's CJS transform, so the first `Object.values(x)` throws "Cannot convert undefined or null to object". `import * as x` works under both (jest 29.7, ts-jest 29.4, Node 24.22, 2026-11-30).
+- `runCLI` called again in one process with the same config string ran the previous code of a source file rewritten between calls (jest 29.7.0, ts-jest 29.4.9; 2026-12-12). A config string per call (`displayName`) ran the new code but was cold each time and ran out of heap after 6 spec files. Use one process per spec file when sources change between runs.
+
+## mongodb-memory-server
+
+- A replica set whose start fails (`WaitForPrimaryTimeoutError` under load, or `Port … already in use`: the port is probed free, then bound later) then throws `Cannot cleanup because "instance.mongodProcess" is still defined` outside any promise you hold (11.2.0, 2026-12-12). A long-lived process that starts instances dies unless it handles `uncaughtException` and retries the start.
 
 ## Editor tooling
 
@@ -72,6 +86,11 @@ A second dev-server-only failure: `bun <file>.html --port` showed a resolve-erro
   `tsc --noEmit` from the worktree; typescript-mcp `ts_diagnostics` with an
   absolute `tsconfig.json` path reads it too, but can hold stale buffers
   (Editor tooling, above).
+- omp 19.4.4 (2026-12-11/12): given absolute paths into the worktree, `lsp references` and `rename` read and edit the worktree's files. `code_actions` still warns that it indexes the main checkout: do not apply them there. Diagnostics there report spurious TS7016/TS7006/TS2591 (missing @types): trust `tsc`.
+
+## omp ast_edit
+
+- omp 19.4.4 `ast_edit` (2026-12-11): rewriting `{ ...X, $$$REST }` to `{ $$$REST }` joined the first property's leading `//` comment onto the `{` line, commenting out code. An import-source rewrite dropped the trailing `;` and kept a broken multi-line layout. Read every preview before `resolve`, and run the formatter after.
 
 ## omp browser
 

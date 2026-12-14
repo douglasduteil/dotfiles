@@ -60,6 +60,7 @@ argument) in every code-writing prompt, fork included, and check the diff
 against them before committing.
 
 - A delegate asked to edit a different worktree still resolves relative paths against its own cwd, which is usually the main checkout. Put the absolute worktree path in every file argument and make the delegate verify `pwd` first; otherwise a whole batch silently edits the wrong checkout (2026-11-26).
+- Research delegates wrote scratch files into the project root 3 times in one session (a bad `cd $_`, a generator run from the repo folder). Name an absolute scratch folder in the brief, and run `git status --short` after each delegate returns (2026-12-11).
 - **Classify before a mass rename.** For a codemod that renames many symbols, classify each by return shape (DOM node, void effect, data object, boolean predicate) before dispatch; give subagents one exact old→new map and disjoint file ownership, then verify no helper was promoted to a component.
 
 - An "edit tool only" instruction is not proof: delegates have used
@@ -138,6 +139,10 @@ A defect the outside review finds outside the lines this PR changes goes to
 its own PR. On 2026-12-01 a race found that way was amended into the PR
 (+105/−13 → +153/−43); the user then asked for less code, and the PR went back
 to the smaller version with the race proposed as a separate PR.
+Re-running the same evidence under a stricter check confirms nothing new: report
+it as "re-checked". "Confirmed" waits until someone was asked to refute it and
+failed (2026-12-12: a claim reported confirmed that way lost six of ten items
+to a refuter; see `test_retirement.md`).
 
 ## Get every number in a report from a command (2026-11-30)
 
@@ -161,3 +166,27 @@ one". A PR body once stretched a top-200 export to the whole queue
 Each subagent that runs jest gets a single worker and one spec per call:
 N agents at the usual cap of 2 workers multiply the load the per-call cap
 was meant to bound. Say it in each brief.
+
+## Delegates that run tests share slot locks (2026-12-12)
+
+Several delegates, each niced, still reached 6 test processes at once.
+Each brief names a shared `flock <slot>.lock <command>` per test command,
+one lock per pair of delegates, taken per run, never around a batch.
+Hold a lock only while a test runs: a delegate waiting for the load to
+fall inside its lock starved its sibling for 8 minutes.
+
+## Long batch runs: native progress, at most half the machine (2026-12-11)
+
+The owner watches long runs in omp's HUD and keeps using the desktop.
+A run past a few minutes prints one progress line per item
+(`shell_gotchas.md`), runs at most 2 parallel workers under
+`nice -n 19 ionice -c 3`, and deletes scratch inputs per item (a 100-repo
+clone set reached 25 GB). Make it resumable: skip items whose result file
+exists, and write each result through a temp file and a rename.
+
+## Predict a saving from the distribution, not one run (2026-12-11)
+
+A predicted CI saving set from one job log missed by half: that run's
+30 s step sat at the top of a 15–31 s range whose median was 18 s.
+Pull at least 10 runs (step timestamps from `gh run view --json jobs`)
+and write the prediction against the median and range.

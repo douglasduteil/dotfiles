@@ -34,6 +34,7 @@
   5h window 50% / 80%, weekly 70%, cache cold.
 - omp: `session.warnCost` / `session.maxCost` (or `--warn-cost` / `--max-cost`);
   `omp stats --summary` and `omp usage` for the retrospective view.
+- omp `session.maxCost` stops a subagent mid-run: a reviewer spawned near the cap failed after 3 min with "Cost cap reached" and an empty output. Check spend (`omp stats --summary`) before spawning the last delegate of a long session (2026-12-11).
 - Sources: https://code.claude.com/docs/en/costs,
   https://code.claude.com/docs/en/statusline,
   https://code.claude.com/docs/en/prompt-caching (consulted 2026-10-29).
@@ -57,3 +58,7 @@
 - omp 19.0.0 (2026-11-20): `edit` refuses to CUT lines it has not displayed, so moving
   a long block verbatim costs a full read of it. Hand large moves to a subagent so that
   read stays out of the main context.
+- omp 19.4.4 (2026-12-12): when the session cost cap (`session.maxCost`) is reached,
+  each running subagent parks with "Cost cap reached" and no report. After raising the
+  cap, a broadcast to `agent://all` reaches only agents still live; revive a parked one
+  with a direct `write agent://<name>`. Shell jobs it started keep running meanwhile.

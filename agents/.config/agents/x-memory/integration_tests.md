@@ -33,6 +33,10 @@ query. It asserts only values set that way or produced by the app. An
 assertion that reads a fake's default proves nothing: a routing bug passes
 because the fake answers whoever asks.
 
+A fake of a host API must also refuse what the real one ignores. A stub
+that accepted any message shape passed a bare id where the real object
+needs `id N`; the device then shipped broken (2026-12-12).
+
 ## Assert whole values; match only what is random (2026-12-04)
 
 Assert the whole response value (status, headers that matter, body or
@@ -66,3 +70,27 @@ output fails only when the two diverge: one change to both stays green
 and shows up in no test diff. Pin a public contract (a discovery
 document, an API schema) with a literal in the test, and keep the drift
 guard for what it guards.
+
+## Specs read app output through named readers (2026-12-11)
+
+A spec does not parse app output inline (regex, `JSON.parse`, `split`,
+`?? ""` fallbacks): a named reader in the test harness owns each format
+and returns `undefined` when the thing is absent. Setup that every spec
+repeats becomes a harness default or journey step; a value the specs
+share is a named constant (`COMMUNE_DE_CLAMART_SIRET`), not a literal.
+
+## A reader accepts only what the step allows (2026-12-12)
+
+A page or URL reader that accepts more shapes than the protocol step
+weakens every assertion built on it. A callback reader that read params
+from the query or the fragment let a fragment-mode redirect pass seven
+specs that had checked `?code=` before. Reject what the step does not
+allow; keep the permissive reader for the steps that need it.
+
+## A harness default changes which app branch runs (2026-12-12)
+
+Moving a value from the tests into the harness default (an account field
+every test set) moves every test off the app branch that handles its
+absence: a mutation of that fallback stayed green. With such a default,
+a spec that asserts the value sets it itself, and one explicit test
+covers the branch the default skips.

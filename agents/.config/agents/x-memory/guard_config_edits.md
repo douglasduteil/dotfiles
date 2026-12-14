@@ -21,6 +21,10 @@ stop and hand the change to the user.
      abort with "file changed; apply by hand")
    - the `sed -i` insertion/replacement
    - print `git diff` of the tracked file for review
+   Before handing it over, compare the guarded file with what you read:
+   hunks already uncommitted show up in the script's `git diff` too. Name
+   them in the handover, so the user can tell your hunk from theirs and
+   split the commit (2026-12-13).
 3. Verify afterward with non-bash tools: `read`/`grep` on the repo path,
    plus the tool's own query surface where one exists (`omp config get
    <key>`, `opencode debug config`).

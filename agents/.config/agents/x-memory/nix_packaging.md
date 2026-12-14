@@ -27,6 +27,10 @@ the buildEnv store path's `bin/` directly, not `nix profile list` — the
 manifest and the profile symlink can both look fine while the env itself
 is the wrong one (nix 2.x).
 
+## A `github:` nixpkgs input hits the GitHub API rate limit (2026-12-11)
+
+A `github:NixOS/nixpkgs/…` flake input resolves through the GitHub API and fails once the unauthenticated rate limit is hit. `https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz` skips the API.
+
 ## Pinning an external binary into a flake profile
 
 Pattern used in `~/.dotfiles/packages/flake.nix` (see `typescript-mcp`

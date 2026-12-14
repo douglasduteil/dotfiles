@@ -161,6 +161,12 @@ For a screen refactor, add the real page to the parity check: after identical ha
 - A gate is trusted once it fired: plant one bug per class it claims to catch in a scratch copy,
   watch each turn it red, and record the drift it misses.
 
+## A differential harness guards only what it runs (2026-12-11)
+
+Running a translated model against the real runtime on random inputs found 0 bugs in a TS→Lean translator, and neither did the proofs: both only ran the one function translated. Probes written per acceptance rule (one small accepted program per rule, run on edge inputs in both) found 11 wrong translations. Seeded mutants written knowing the bug classes overstate detection, and some are equivalent to the original (`0n || 0n` is `0n`): prove a mutant changes behaviour before counting it.
+
+A harness that compares both sides as text must keep the JS types apart: printing a `number` like a `bigint` let a model-vs-JS check pass 10,000 runs on a function that returned the wrong type. Encode only the types the model has, and report anything else as an error (2026-12-11).
+
 ## mongodb-memory-server on NixOS (mms 11.2, mongod 8.2.6, 2026-11-04)
 
 - Default run fails: `Unknown/unsupported linux "<id>" id_like's: [nixos]`.
