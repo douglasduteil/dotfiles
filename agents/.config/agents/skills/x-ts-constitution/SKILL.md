@@ -5,6 +5,7 @@ description: TypeScript constitution (proof by type) — core rules for any Type
 
 # TypeScript Constitution (Proof by Type)
 
+v2.13, 2026-12-11: a new file is where import cycles are born, so the change that adds one checks its folder with `import/no-cycle`; a split extracts leaves; files split for findability, never for a line count (Article II).
 v2.12, 2026-11-27: a transition takes the variant it starts from, and a state ends where it lives, by compare-and-set or scope (Article III §3).
 v2.11, 2026-11-21: find a rule's copies before adding one (pasted blocks, names exported twice) (Article II); a closed `z.record(z.enum(…))` makes a lookup total where a branded key does not (Article III §2); an id carries no data (Article III §5).
 v2.10, 2026-11-21: a brand proves a value's kind, never its membership in a collection; membership travels as the found value or a justified container. A number brand only where its one clamping constructor removes clamps downstream (Article III §2).
@@ -85,6 +86,12 @@ Reports, statistics, dashboards and access gates call the same core decision fun
 Find the copies before adding a rule: `bunx jscpd --min-tokens 45` for pasted blocks, and exported names declared in two modules for rules rewritten twice. On 2026-11-21 two copies that had drifted each held a bug: an item-loss chance rolled twice, and a "regular" read off an id suffix.
 
 Worked sandwich code: [references/examples.md](references/examples.md).
+
+### A new file is where import cycles are born
+
+In the change that adds a source file, run `bunx oxlint --import-plugin -A all -D import/no-cycle <folder>` on the new file's folder, or the repo's own `import/no-cycle` rule. The change is done when the check reports no cycle. Across 100 famous JS/TS repos, 72 % of import cycles arrived in the commit that added one of their files, two thirds of them whole in that one commit. A restructure carried 2.4× the cycle risk of other commits that add files (dotfiles `.agents/x-research/9-code-separation-practice.md`, 2026-12-11).
+
+A split extracts leaves: the extracted file never imports from the file it left, and code both of them need moves to a third file. Split a file so a reader finds things, never to meet a line count: file size and function length predict fixes too weakly to set a limit (partial ρ 0.036 after size and churn, same study; Syer et al., TSE 2014).
 
 ## Article III — Types as propositions: illegal states do not compile
 
