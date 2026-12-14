@@ -1,11 +1,17 @@
 # Skill mechanics
 
-The skill-only part of `x-writing-for-agents` step 2. The rest of the writing follows `SKILL.md`.
+The skill-only part of `x-writing-for-agents` steps 1 and 2. The rest of the writing follows `SKILL.md`.
 
 ## Where it lives
 
-- Global skills: `~/.config/agents/skills/<name>/` (tracked in the dotfiles `agents` package). omp, Claude Code and opencode all read this directory. One copy only; extend an existing skill before adding one.
-- A skill for one repo: that repo's `.agents/skills/<name>/` (or `.claude/skills/`), promoted here once a second project needs it.
+Take the first home whose condition the skill meets:
+
+1. **Machine-only** `~/.local/share/agents/skills/<name>/`, untracked: the skill's job is this machine itself, its steps naming machine-bound values (key path, serial, hostname, drive letter, private repo name) or driving a tool installed only here. Steps that would run on any machine but need one such value do not qualify: write the value's role in the step, put the value on a machine-only wiki page (`~/.local/share/agents/x-memory/`) the step points to, and go on to 2. Only omp reads this folder (`skills.customDirectories` in its `config.yml`), and there a same-named skill here overrides a global or project one, so give it a name no other skill uses. Its `SKILL.md` needs a `description`, or omp skips it. Claude Code has no setting for an extra skill folder: only `~/.claude/skills`, the repo's `.claude/skills`, or one passed with `--add-dir` (`permissions.additionalDirectories` loads no skills; Claude Code docs, 2026-12-13, installed 2.1.337 untested). opencode could load it through `skills.paths`; left unwired by choice (2026-12-13).
+2. **Project** `<repo>/.claude/skills/<name>/`: the skill only makes sense in one repo (its scripts, its domain, its workflow). omp, Claude Code and opencode all read this folder; `<repo>/.agents/skills/` reaches omp and opencode but not Claude Code, so use it only when no one runs Claude Code in that repo. Promote the skill to global once a second project needs it.
+3. **Global** `~/.config/agents/skills/<name>/`, tracked in the dotfiles `agents` package: everything else. omp, Claude Code and opencode all read it. One copy only; extend an existing skill before adding one. `~/.claude/skills` is this folder, so Claude Code drops claude.ai-synced skills into its `synced/` subfolder (gitignored). Never name a skill `synced`; a sync overwrites edits made there (Claude Code docs, 2026-12-13).
+
+Done when you can name the condition that put the skill's folder in its home, and no earlier home's condition holds.
+
 - Name every skill of ours `x-<name>`, so it reads as ours next to plugin skills.
 - Files the skill needs (a script, a long reference, a template) sit inside its folder and are linked by relative path from the step that uses them.
 

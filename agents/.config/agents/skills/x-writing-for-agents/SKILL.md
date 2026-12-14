@@ -7,7 +7,7 @@ description: Writing what an agent reads cold - a skill, an AGENTS.md/CLAUDE.md 
 
 An agent reading your document has no memory of why it exists. It does what the words make likely, not what you meant. Write so that every run takes the same path.
 
-Work the five steps in order. When the document is a skill, also read [SKILL-MECHANICS.md](SKILL-MECHANICS.md) at step 2.
+Work the five steps in order. When the document is a skill, also read [SKILL-MECHANICS.md](SKILL-MECHANICS.md) at steps 1 and 2.
 
 ## 1. Home
 
@@ -16,7 +16,7 @@ Pick the one place this meaning lives:
 - A fact the environment already holds (a script, a config value, `--help`, the directory layout): leave it there and point at it. A copy goes stale.
 - A rule that binds across projects: a global wiki page, reached from its router line.
 - A rule for one repo: that repo's `AGENTS.md`, or a page under `.agents/x-memory/`.
-- A procedure the agent runs: a skill.
+- A procedure the agent runs: a skill, in the home [SKILL-MECHANICS.md](SKILL-MECHANICS.md#where-it-lives) picks.
 
 When the meaning already lives somewhere, edit it there and point to it from here. Saying it twice makes it louder than it should be, and the two copies drift apart.
 
@@ -42,6 +42,7 @@ Write steps, not essays: a rule framed as a step the agent runs gets followed, t
 - Keep a concept's definition, rules and caveats under one heading.
 - **Leading words**: name a behaviour with one word the model already knows (*tight* loop, *red* test, *frontier*), then reuse that word. It replaces a sentence each time.
 - **Say what to do.** A ban names the very thing it forbids, and the model half-reads it as a suggestion. State the target behaviour; keep a ban only for a hard guardrail, next to the behaviour that replaces it.
+- A first-match list (take the first that fits) keeps each exception inside the condition it limits. An exception written below the list arrives after the reader has already matched.
 
 Done when every step has a checkable `Done when`, and no reference sits between two steps.
 
