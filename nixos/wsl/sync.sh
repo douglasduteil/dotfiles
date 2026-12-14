@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render nixos/configuration.nix with this machine's values, read from the
+# Render nixos/wsl/configuration.nix with this machine's values, read from the
 # live /etc/nixos/configuration.nix (override with NIXOS_USER, NIXOS_BUSIDS,
 # NIXOS_RELEASE), diff it against the live file, then back up, install and
 # rebuild. --check: diff only, exit 1 on drift.

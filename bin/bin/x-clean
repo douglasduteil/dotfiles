@@ -95,3 +95,12 @@ echo "==> nix: removing generations older than ${days}d, then collecting garbage
 nix-collect-garbage --delete-older-than "${days}d"
 after=$(df --output=avail -B1 "$HOME" | tail -1)
 echo "==> freed $(numfmt --to=iec $((after - before)))"
+
+# On WSL the freed space stays inside ext4.vhdx until Windows compacts it.
+ps1=/etc/compact-wsl.ps1
+if [ -f "$ps1" ] && win_temp=$(cd /mnt/c && cmd.exe /d /c 'echo %TEMP%' 2>/dev/null | tr -d '\r') && [ -n "$win_temp" ]; then
+  cp "$ps1" "$(wslpath -u "$win_temp")/compact-wsl.ps1"
+  echo "==> WSL: Windows gets this space back only once ext4.vhdx is compacted."
+  echo "    Close every WSL terminal and VS Code WSL window (this one too), then run in PowerShell:"
+  echo "    Start-Process powershell -Verb RunAs -ArgumentList '-ExecutionPolicy Bypass -File \"$win_temp\\compact-wsl.ps1\"'"
+fi

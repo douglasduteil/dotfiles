@@ -10,7 +10,7 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
 - `git` (stow package) — `~/.gitconfig` (identity, plus `[include] path = ~/.config/git/gitconfig` for the untracked per-machine default signing key) and `~/.config/git/allowed_signers` (FIDO2 SSH signing verification, both keys)
 - `ssh` (stow package) — `~/.ssh/config` and `~/.ssh/update-signing-key-symlink`. A `Match exec` block runs the script before auth to detect (via `ykman list --serials`, no touch needed) which of the two FIDO2 keys is physically plugged in, and points `~/.ssh/git_signing_key_active` at its handle file; `IdentityFile` then offers the local software key `~/.ssh/github` first (skipped on machines without it), then only that one. Avoids `ssh` blindly trying (and touching) the unplugged key first. No key material lives here -- only paths and serials (see SSH commit signing)
 - `nvim` (stow package) — LazyVim config vendored from [LazyVim/starter](https://github.com/LazyVim/starter) into `~/.config/nvim`
-- `kitty` (stow package) — `~/.config/kitty/kitty.conf` (`font_family` only; the Nerd Font itself is installed by `nixos/configuration.nix`'s `fonts.packages`, since WSL machines ship no monospaced font)
+- `kitty` (stow package) — `~/.config/kitty/kitty.conf` (`font_family` only; the Nerd Font itself is installed by `nixos/wsl/configuration.nix`'s `fonts.packages`, since WSL machines ship no monospaced font)
 - `zsh` (stow package) — `~/.zshenv` (XDG vars), `~/.zshrc` (oh-my-zsh libs/plugins, autosuggestions, syntax highlighting, history search, fzf, starship — all nix-managed, no runtime plugin manager) and `~/.config/starship.toml` (`command_timeout` raised for cold `node`/etc. starts on WSL)
 - `agents` (stow package) — config for Claude Code, opencode, omp, and skills shared between them, grouped together since none of them are stowed independently of each other:
   - `~/.config/agents/skills/` — canonical home for skills the user authors (e.g. `commit-message`). This is the one real copy; everything else reaches it through a symlink or a scan, never a duplicate.
@@ -21,7 +21,7 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
   - `~/.config/omp/agent/` — omp's `config.yml`, `RULES.md`, `lsp.json`, `hooks/pre/` (`x-guard`, session-start breadcrumb) and `extensions/` (`albert.ts`: the Albert API provider; its key is stored by `omp login albert`, never tracked). The rest of `~/.config/omp` (auth, sessions, caches, databases) stays real and untracked; `~/.omp` is a plain symlink to `~/.config/omp`, since omp defaults there
 - `bin` (stow package) — `~/bin/x-update`, gathering every per-machine update step (nix package set bump + apply, Claude Code and omp marketplace + plugin updates) into one command, and `~/bin/x-clean`, reclaiming disk from caches and build output; `zsh/.zshenv` puts `$XDG_BIN_DIR` (`~/bin`) on `PATH` so they resolve by name. See "Updating" and "Cleaning up" below
 - `packages` (flake, not stowed) — a locked `flake.lock` pinning the exact nixpkgs revision for everything above plus the rest of the CLI toolset; see `packages/flake.nix` for the current list rather than duplicating it here
-- `nixos/configuration.nix` (source of truth, not stowed) — what `/etc/nixos/configuration.nix` should contain: kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username); `nixos/sync.sh` fills them and installs it, see Install
+- `nixos/wsl/configuration.nix` (source of truth, not stowed) — what `/etc/nixos/configuration.nix` should contain: kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username); `nixos/wsl/sync.sh` fills them and installs it, see Install
 
 ## Install
 
@@ -72,14 +72,14 @@ nix --extra-experimental-features "nix-command flakes" profile install ~/.dotfil
 
 `nix-shell -p stow` (rather than `nix profile install nixpkgs#stow`) sidesteps a chicken-and-egg problem: a flake install needs `nix-command`/`flakes` already enabled, which is exactly what the stowed `nix.conf` provides.
 
-A few more things need to be declared separately in `/etc/nixos/configuration.nix` -- system-level, not stowed, and (for the YubiKey block) a hard prerequisite for the SSH commit signing section below to work at all. `nixos/configuration.nix` in this repo is the source of truth for it (kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, pcscd, and the FIDO2/plugdev udev fix). It's not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username). `nixos/sync.sh` reads those values from the live `/etc/nixos/configuration.nix`, renders the template, shows the diff, and on `y` backs up the live file, installs the new one and runs `sudo nixos-rebuild switch`:
+A few more things need to be declared separately in `/etc/nixos/configuration.nix` -- system-level, not stowed, and (for the YubiKey block) a hard prerequisite for the SSH commit signing section below to work at all. `nixos/wsl/configuration.nix` in this repo is the source of truth for it (kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, pcscd, and the FIDO2/plugdev udev fix). It's not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username). `nixos/wsl/sync.sh` reads those values from the live `/etc/nixos/configuration.nix`, renders the template, shows the diff, and on `y` backs up the live file, installs the new one and runs `sudo nixos-rebuild switch`:
 
 ```sh
-~/.dotfiles/nixos/sync.sh           # diff, confirm, back up, install, rebuild
-~/.dotfiles/nixos/sync.sh --check   # diff only; exits 1 when the live file drifted
+~/.dotfiles/nixos/wsl/sync.sh           # diff, confirm, back up, install, rebuild
+~/.dotfiles/nixos/wsl/sync.sh --check   # diff only; exits 1 when the live file drifted
 ```
 
-Any system-level change goes the same way: edit `nixos/configuration.nix`, commit it, run `nixos/sync.sh`. Never hand-edit `/etc/nixos/configuration.nix`, or the next sync shows that edit as drift and reverts it. On a first install, the stock file has no busid list, so pass it in (busids from `usbipd.exe list` on Windows): `NIXOS_BUSIDS='[ "8-3" "3-1" ]' ~/.dotfiles/nixos/sync.sh`.
+Any system-level change goes the same way: edit `nixos/wsl/configuration.nix`, commit it, run `nixos/wsl/sync.sh`. Never hand-edit `/etc/nixos/configuration.nix`, or the next sync shows that edit as drift and reverts it. On a first install, the stock file has no busid list, so pass it in (busids from `usbipd.exe list` on Windows): `NIXOS_BUSIDS='[ "8-3" "3-1" ]' ~/.dotfiles/nixos/wsl/sync.sh`.
 
 If a YubiKey was already plugged in *before* this rebuild, the already-created `/dev/hidraw*` nodes won't pick up the new rule on their own -- either replug the key or re-trigger udev:
 
@@ -216,15 +216,13 @@ x-clean -d 7 ~/src # 7-day cutoff, other project root
 
 Rolling back to a profile generation older than the cutoff is no longer possible afterwards. System generations need root: `sudo nix-collect-garbage --delete-older-than 30d`.
 
-On WSL2, Windows gets none of that space back on its own: the distro's `ext4.vhdx` only grows. Compact it from an elevated PowerShell (this stops every WSL session; `BasePath` from `Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss | Get-ItemProperty` gives the folder):
+On WSL2, Windows gets none of that space back on its own: the distro's `ext4.vhdx` only grows. `nixos/wsl/configuration.nix` installs `nixos/wsl/etc/compact-wsl.ps1` at `/etc/compact-wsl.ps1`; at the end of a run, `x-clean` copies it to Windows `%TEMP%` and prints the one PowerShell line that runs it elevated (UAC prompt; this stops every WSL session; `-Distro <name>` targets another distro):
 
 ```powershell
-wsl --shutdown
-"select vdisk file=`"<BasePath>\ext4.vhdx`"`nattach vdisk readonly`ncompact vdisk`ndetach vdisk" | Set-Content $env:TEMP\compact.txt
-diskpart /s $env:TEMP\compact.txt
+Start-Process powershell -Verb RunAs -ArgumentList '-ExecutionPolicy Bypass -File "C:\Users\<you>\AppData\Local\Temp\compact-wsl.ps1"'
 ```
 
-Close every WSL terminal and VS Code WSL window first: anything that restarts WSL in the seconds after `wsl --shutdown` takes the disk back, and diskpart fails to attach it.
+It finds the vhdx through the `Lxss` registry key, retries `wsl --shutdown` until the disk is free (30 s max), compacts it with diskpart and prints the size before and after. Close every WSL terminal and VS Code WSL window first: anything that restarts WSL keeps the disk busy.
 
 Sparse mode (`wsl --manage <distro> --set-sparse true`) would shrink it automatically, but WSL gates it behind `--allow-unsafe` for possible data corruption.
 

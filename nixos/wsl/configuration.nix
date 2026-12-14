@@ -1,7 +1,7 @@
 # Source of truth for /etc/nixos/configuration.nix on a NixOS-WSL machine
 # using this dotfiles repo. Not stowed -- the <placeholders> below are
 # per-machine (USB busids, stateVersion, the username). Edit this file,
-# then run nixos/sync.sh: it fills the placeholders from the live
+# then run nixos/wsl/sync.sh: it fills the placeholders from the live
 # /etc/nixos/configuration.nix, shows the diff, installs it and runs
 # `sudo nixos-rebuild switch`.
 #
@@ -74,6 +74,14 @@
     options = "--delete-older-than 30d";
   };
   nix.settings.auto-optimise-store = true;
+
+  # Windows-side script that shrinks this distro's ext4.vhdx. A set mode
+  # makes /etc hold a real copy instead of a store symlink, so Windows can
+  # read it at \\wsl.localhost\NixOS\etc\compact-wsl.ps1 (see README).
+  environment.etc."compact-wsl.ps1" = {
+    source = /home/<you>/.dotfiles/nixos/wsl/etc/compact-wsl.ps1;
+    mode = "0444";
+  };
 
   # udev rules so the FIDO2 HID interface (SSH signing/auth, separate from
   # the CCID/smartcard interface pcscd handles above) is usable without
