@@ -442,11 +442,13 @@ dev:
   autoqaConsent: granted
 defaultThinkingLevel: auto
 display:
-  hideToolActivity: false
+  toolActivity: detailed
 claudeResets:
   autoRedeemFable: "no"
 hideThinkingBlock: true
 skills:
+  customDirectories:
+    - "~/.local/share/agents/skills"
   manualSkills:
     - investigate-first
     - lean-build
@@ -456,7 +458,7 @@ skills:
 recap:
   enabled: false
 session:
-  maxCost: 50
+  maxCost: 800
   warnCost: 10
 astGrep:
   enabled: true
