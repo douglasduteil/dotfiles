@@ -15,7 +15,11 @@ put each on the first rung that holds it:
    and every test run.
 4. **An integration test** per use case, through its runtime's entry point
    (request handler, CLI `main`, rendered page, message handler): its success
-   path and each domain-error variant.
+   path and each domain-error variant. A web app has two entry points: what a
+   user sees or does on a page goes through the rendered page in the browser
+   harness; the request handler takes only what no page sends or shows (a
+   crafted request and its refusal, the rows written). A route test grepping
+   the HTML for rows belongs in the browser harness (user, 2026-12-14).
 5. **A unit test** of a decision only when its cases outnumber what one
    integration test can enumerate: a property or a table of boundary values.
    Arithmetic, wiring and a rule a type already carries stay on rungs 1–4.
