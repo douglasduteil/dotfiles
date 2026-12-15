@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=CopyQ
+Exec=copyq --start-server
+Icon=copyq
+X-KDE-autostart-after=panel

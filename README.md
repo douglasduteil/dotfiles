@@ -20,7 +20,9 @@ User-level Nix profile for NixOS-WSL machines: stow-managed dotfiles plus a lock
   - `~/.config/agents/AGENTS.md` — the canonical, tracked bootstrap file for both tools, same sharing pattern as skills above: `~/.config/opencode/AGENTS.md` and `~/.config/claude/CLAUDE.md` are both tracked symlinks to it (`-> ../agents/AGENTS.md`), not copies, so there's one real file to edit. Force-added (`git add -f`) since the global `AGENTS.md`/`CLAUDE.md` gitignore rules would otherwise exclude it — those rules stay in place for every other repo's generated copies
   - `~/.config/omp/agent/` — omp's `config.yml`, `RULES.md`, `lsp.json`, `hooks/pre/` (`x-guard`, session-start breadcrumb) and `extensions/` (`albert.ts`: the Albert API provider; its key is stored by `omp login albert`, never tracked). `config.yml`'s `skills.customDirectories` adds `~/.local/share/agents/skills/`, an untracked per-machine skill folder for skills that name machine-bound values; Claude Code and opencode don't read it. The rest of `~/.config/omp` (auth, sessions, caches, databases) stays real and untracked; `~/.omp` is a plain symlink to `~/.config/omp`, since omp defaults there
 - `bin` (stow package) — `~/bin/x-update`, gathering every per-machine update step (nix package set bump + apply, Claude Code and omp marketplace + plugin updates) into one command, `~/bin/x-clean`, reclaiming disk from caches and build output, and `~/bin/x-hdmi`, showing a USB HDMI capture card in a Windows window (see "HDMI capture"); `zsh/.zshenv` puts `$XDG_BIN_DIR` (`~/bin`) on `PATH` so they resolve by name. See "Updating" and "Cleaning up" below
-- `packages` (flake, not stowed) — a locked `flake.lock` pinning the exact nixpkgs revision for everything above plus the rest of the CLI toolset; see `packages/flake.nix` for the current list rather than duplicating it here
+- `securix` (stow package, Sécurix machines only) — `~/.config/autostart/copyq.desktop`, starting CopyQ as the clipboard manager in place of KDE's Klipper. `configure.sh` stows it only when `/etc/os-release` says `ID=securix`
+- `packages` (flake, not stowed) — a locked `flake.lock` pinning the exact nixpkgs revision for everything above plus the rest of the CLI toolset; see `packages/flake.nix` for the current list rather than duplicating it here. `#default` is the shared list; `#securix` adds the Sécurix-only packages (CopyQ)
+- `nixos/securix/net.local.copyq-toggle.desktop` (not stowed) — `copyq toggle` as a KDE launcher. On Sécurix, `configure.sh` copies it into `~/.local/share/applications/` and binds it to `Ctrl+$` through KDE's global-shortcut D-Bus service. It is a copy, not a stow symlink: Sécurix mounts `/home` `noexec`, and KDE runs a shortcut's desktop file only when its real path is in an applications directory, or it is root-owned or executable
 - `nixos/wsl/configuration.nix` (source of truth, not stowed) — what `/etc/nixos/configuration.nix` should contain: kitty terminal plus its JetBrains Mono Nerd Font, Python 3, zsh shell, YubiKey USB/IP passthrough, `pcscd`, and the FIDO2/`plugdev` udev fix SSH commit signing depends on. Not stowed because its `<placeholders>` are per-machine (USB busids, `stateVersion`, the username); `nixos/wsl/sync.sh` fills them and installs it, see Install
 
 ## Install
@@ -33,7 +35,7 @@ git clone -b main --single-branch git@github.com:douglasduteil/dotfiles.git ~/.d
 # this any time (new machine, new package, pulled changes) is safe.
 ~/.dotfiles/configure.sh   # needs `stow`; falls back to a one-liner nix-shell hint if missing
 
-# packages: pinned via packages/flake.lock
+# packages: pinned via packages/flake.lock (#securix on Sécurix machines)
 nix profile install ~/.dotfiles/packages#default
 ```
 

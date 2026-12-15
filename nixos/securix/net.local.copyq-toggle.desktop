@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=CopyQ toggle
+Exec=copyq toggle
+Icon=copyq
+NoDisplay=true

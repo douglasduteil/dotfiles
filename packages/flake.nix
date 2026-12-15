@@ -30,71 +30,78 @@
         vendorHash = "sha256-sTPgNW4eWJs7HKgUfN4Mz+MYwgVcNga7ifvzuGuNLeo=";
         subPackages = [ "cmd/typescript-mcp" ];
       };
+      common = with pkgs; [
+        age-plugin-yubikey
+        atuin
+        bat
+        bash-language-server
+        bun
+        chromium
+        claude-code
+        # Stable ~/.nix-profile path for `claude plugin marketplace add`.
+        (pkgs.linkFarm "claude-plugins" [
+          { name = "share/claude-plugins/worktrunk"; path = worktrunk; }
+        ])
+        delta
+        direnv
+        fd
+        ffmpeg
+        fzf
+        gcc
+        gh
+        git
+        git-open
+        gnumake
+        hyperfine
+        jq
+        kubernetes-helm
+        mkcert
+        neovim
+        nix-your-shell
+        nixd
+        nodejs_26
+        oh-my-zsh
+        omp
+        paseo
+        podman-compose
+        ripgrep
+        rust-analyzer
+        scalingo
+        sops
+        (pkgs.writeShellScriptBin "ssh-askpass" ''exec env QT_QPA_PLATFORM=xcb ${pkgs.lxqt.lxqt-openssh-askpass}/bin/lxqt-openssh-askpass "$@"'')
+        starship
+        steam-run
+        stow
+        tmux
+        tree-sitter
+        # nixpkgs ships TS7 native as `tsc` only; typescript-mcp spawns `tsgo`.
+        (pkgs.writeShellScriptBin "tsgo" ''exec ${pkgs.typescript}/bin/tsc "$@"'')
+        typescript-mcp
+        # `worktrunk` alone would resolve to the flake *input* (source tree,
+        # no bin) — the lambda parameter shadows `with pkgs`.
+        pkgs.worktrunk
+        (pkgs.writeShellScriptBin "x-memory" ''exec ${bun}/bin/bun "$HOME/.dotfiles/x-memory/src/cli.ts" "$@"'')
+        yaml-language-server
+        yazi
+        yt-dlp
+        zoxide
+        zsh
+        zsh-autosuggestions
+        zsh-completions
+        zsh-fast-syntax-highlighting
+        zsh-fzf-history-search
+        zsh-history-substring-search
+      ];
     in {
-      packages.${system}.default = pkgs.buildEnv {
-        name = "nixos-wsl-profile";
-        paths = with pkgs; [
-          age-plugin-yubikey
-          atuin
-          bat
-          bash-language-server
-          bun
-          chromium
-          claude-code
-          # Stable ~/.nix-profile path for `claude plugin marketplace add`.
-          (pkgs.linkFarm "claude-plugins" [
-            { name = "share/claude-plugins/worktrunk"; path = worktrunk; }
-          ])
-          delta
-          direnv
-          fd
-          ffmpeg
-          fzf
-          gcc
-          gh
-          git
-          git-open
-          gnumake
-          hyperfine
-          jq
-          kubernetes-helm
-          mkcert
-          neovim
-          nix-your-shell
-          nixd
-          nodejs_26
-          oh-my-zsh
-          omp
-          paseo
-          podman-compose
-          ripgrep
-          rust-analyzer
-          scalingo
-          sops
-          (pkgs.writeShellScriptBin "ssh-askpass" ''exec env QT_QPA_PLATFORM=xcb ${pkgs.lxqt.lxqt-openssh-askpass}/bin/lxqt-openssh-askpass "$@"'')
-          starship
-          steam-run
-          stow
-          tmux
-          tree-sitter
-          # nixpkgs ships TS7 native as `tsc` only; typescript-mcp spawns `tsgo`.
-          (pkgs.writeShellScriptBin "tsgo" ''exec ${pkgs.typescript}/bin/tsc "$@"'')
-          typescript-mcp
-          # `worktrunk` alone would resolve to the flake *input* (source tree,
-          # no bin) — the lambda parameter shadows `with pkgs`.
-          pkgs.worktrunk
-          (pkgs.writeShellScriptBin "x-memory" ''exec ${bun}/bin/bun "$HOME/.dotfiles/x-memory/src/cli.ts" "$@"'')
-          yaml-language-server
-          yazi
-          yt-dlp
-          zoxide
-          zsh
-          zsh-autosuggestions
-          zsh-completions
-          zsh-fast-syntax-highlighting
-          zsh-fzf-history-search
-          zsh-history-substring-search
-        ];
+      packages.${system} = {
+        default = pkgs.buildEnv {
+          name = "nixos-wsl-profile";
+          paths = common;
+        };
+        securix = pkgs.buildEnv {
+          name = "securix-profile";
+          paths = common ++ [ pkgs.copyq ];
+        };
       };
     };
 }
