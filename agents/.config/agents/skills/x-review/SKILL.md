@@ -1,6 +1,6 @@
 ---
 name: x-review
-description: Review a diff - a branch, a PR, uncommitted work, or "everything since X" - against what it was asked to do and how this codebase writes code. Use when the user asks for a review, an adversarial or outside review, or a second look before merge.
+description: Review a diff - a branch, a PR, uncommitted work, or "everything since X" - against what it was asked to do and how this codebase writes code. Use when the user asks for a review, an adversarial or outside review, a second look before merge, or a reaction GIF for a review verdict.
 argument-hint: <base ref, branch or PR number>
 ---
 
@@ -42,3 +42,9 @@ Post `## Spec` and `## Standards`, each in its reviewer's order; findings are ne
 When the user asks to fix: a correction to one line is a principle; sweep the whole diff for its siblings before pushing (`delivery_methodology.md`).
 
 Done when the report is posted with both sections and the closing lines.
+
+## 5. Reaction GIF
+
+When the user asks for a GIF for the review, choose a 2-5 word phrase for the verdict (`ship it`, `needs work`, `shipwreck`), run `bun ~/.config/agents/skills/x-review/scripts/propose_gif.ts "<phrase>"`, and paste its HTML block after the report. Pick a phrase whose GIF fits the findings; the GIF never replaces or softens a failing axis.
+
+Done when the HTML block is in the reply.
