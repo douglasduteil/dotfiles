@@ -216,7 +216,7 @@ x-clean            # list, ask, delete
 x-clean -d 7 ~/src # 7-day cutoff, other project root
 ```
 
-Rolling back to a profile generation older than the cutoff is no longer possible afterwards. System generations need root: `sudo nix-collect-garbage --delete-older-than 30d`.
+Rolling back to a profile generation older than the cutoff is no longer possible afterwards. System generations need root: `sudo nix-collect-garbage --delete-older-than 30d`. Where the nix daemon refuses the user (Sécurix: `allowed-users = @wheel`), `x-clean` skips the nix step and says so, rather than deleting generations it cannot garbage-collect.
 
 On WSL2, Windows gets none of that space back on its own: the distro's `ext4.vhdx` only grows. `nixos/wsl/configuration.nix` installs `nixos/wsl/etc/compact-wsl.ps1` at `/etc/compact-wsl.ps1`; at the end of a run, `x-clean` copies it to Windows `%TEMP%` and prints the one PowerShell line that runs it elevated (UAC prompt; this stops every WSL session; `-Distro <name>` targets another distro):
 

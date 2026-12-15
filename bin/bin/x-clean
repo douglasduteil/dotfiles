@@ -74,7 +74,9 @@ mapfile -d '' repos < <(
 ((${#repos[@]})) && printf 'wt step prune in %s\n' "${repos[@]}"
 podman=$(command -v podman || true)
 [ -n "$podman" ] && echo "podman image prune --all"
-echo "==> ${#paths[@]} paths, the merged worktrees and branches of ${#repos[@]} repos (wt names each one as it goes), ${podman:+podman images no container uses, }and nix generations older than ${days}d"
+nix=$(nix store ping >/dev/null 2>&1 && echo 1 || true)
+[ -n "$nix" ] || echo "x-clean: the nix daemon refuses this user, skipping nix generations" >&2
+echo "==> ${#paths[@]} paths, the merged worktrees and branches of ${#repos[@]} repos (wt names each one as it goes)${podman:+, podman images no container uses}${nix:+, nix generations older than ${days}d}"
 if ((!yes)); then
   read -rp "Delete them? [y/N] " answer || true
   [[ ${answer-} == [yY] ]] || exit 0
@@ -91,8 +93,10 @@ if [ -n "$podman" ]; then
   echo "==> podman: removing images no container uses"
   podman image prune --all --force >/dev/null || echo "x-clean: podman image prune failed" >&2
 fi
-echo "==> nix: removing generations older than ${days}d, then collecting garbage"
-nix-collect-garbage --delete-older-than "${days}d"
+if [ -n "$nix" ]; then
+  echo "==> nix: removing generations older than ${days}d, then collecting garbage"
+  nix-collect-garbage --delete-older-than "${days}d"
+fi
 after=$(df --output=avail -B1 "$HOME" | tail -1)
 echo "==> freed $(numfmt --to=iec $((after - before)))"
 
